@@ -2,6 +2,33 @@
 
 Bug fixes, new themes and improvements are welcome. For a large change, open an issue first so we can agree on the approach.
 
+## Bring a change back from your app
+
+An app made with **Use this template** has its own history, so you can't open a pull request from it. Make the change again in a separate copy of the template.
+
+If you use Claude Code, type `/contribute-back` in your app, followed by what you want to share. Without a description, it suggests what might be useful. It shows you everything before anything is made public. If your app was made before this skill existed, copy the `.claude/skills/contribute-back/` folder into it first.
+
+To do it yourself:
+
+1. [Fork this repository](https://github.com/lucas-lawrence/appscript-webapp-template/fork) and clone your fork into its own folder, outside your app.
+2. Create a branch: `git switch -c describe-your-change`.
+3. Make only the reusable change there. Don't copy whole files from your app, because the template may have newer changes in them.
+4. Replace your app's names, text and data with general examples.
+5. Read the full change with `git diff`, and check that `git config user.email` is an address you are happy to make public. GitHub can give you a [noreply address](https://github.com/settings/emails).
+6. Test it, then commit, push to your fork and open a pull request.
+
+| Good to share | Keep in your app |
+|---|---|
+| Fixes in `src/core/` | Your own models and pages |
+| Better fields, tables and styles | Company themes, logos and names |
+| New script options and clearer guides | Your roles, menu and settings |
+
+If you're not sure, ask: would a stranger building a different app want this?
+
+> **Never add this repository as a remote of your app and push to it.** That could publish your app's whole history.
+
+It helps to commit reusable work separately while you build your app. "Add file upload field" is easy to bring back. A commit that also changes your own pages has to be untangled first.
+
 ## Add a theme
 
 A theme is one file of colours, fonts and shapes. The layout and components are shared, so a theme never needs to change them.
@@ -31,3 +58,4 @@ If a theme needs something the variables can't do, add a variable to `src/views/
 - Test your change in your own Sheet and script. Say in the pull request what you tested.
 - If you use an AI coding agent, have it read [AGENTS.md](AGENTS.md) first. Check its work yourself before you open a pull request.
 - Never commit `.clasp.json`, login files or real people's data.
+- GitHub checks every pull request for syntax errors, an outdated database diagram, colours that are hard to read and private files. It can't tell whether the app works or whether a name is private, so check those yourself.

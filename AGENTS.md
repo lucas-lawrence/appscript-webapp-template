@@ -4,7 +4,7 @@ This is a template for web apps on Google Apps Script, with a Google Sheet as th
 
 Read the guide for the task in [docs/guides/](docs/guides/) before you start: [models](docs/guides/models.md), [pages and forms](docs/guides/pages-and-forms.md), [tables](docs/guides/tables.md), [users and access](docs/guides/users-and-access.md) or [releasing](docs/guides/releasing.md). This file does not repeat them.
 
-Step-by-step instructions for bigger tasks are in `.claude/skills/`: [add a feature](.claude/skills/add-feature/SKILL.md) and [add a theme](.claude/skills/add-theme/SKILL.md). Follow them even if your tool doesn't load skills by itself.
+Step-by-step instructions for bigger tasks are in `.claude/skills/`: [add a feature](.claude/skills/add-feature/SKILL.md), [add a theme](.claude/skills/add-theme/SKILL.md) and [contribute back to the template](.claude/skills/contribute-back/SKILL.md). Follow them even if your tool doesn't load skills by itself.
 
 ## Rules that keep the app safe
 
@@ -87,7 +87,7 @@ These checks don't run the app. It only runs fully on Google, so say what you te
 
 - **`clasp push`** replaces all the code in the online project. Run it only when the user asks.
 - **Releases** change what every user sees. Don't create or update a deployment unless the user asks.
-- **Commits and pushes** need the user's request.
+- **Commits and pushes** need the user's request. When you commit, keep work that other apps could reuse, such as a new field type or a fix in `src/core/`, in its own commit. It is then easy to bring back to the template.
 - **Data in the Sheet** is real. Don't delete or rename tabs, columns or rows to make code work.
 
-Never commit `.clasp.json`, login files, or real names, emails or company data. This repository is public, so use made-up examples such as `kim@example.com`.
+Never commit `.clasp.json`, login files, or real names, emails or company data. The template is public, so use made-up examples such as `kim@example.com`.

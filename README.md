@@ -137,6 +137,7 @@ Git ignores `.clasp.json`, so your IDs stay out of the repository and each devel
 - Set the app's name in `src/config/app.js`.
 - Set `timeZone` in `src/appsscript.json` if you are not in Singapore.
 - Replace this README's title and introduction with your app's own, and remove the sections that only describe the template. The guides in `docs/guides/` still apply to your app.
+- Delete `.github/pull_request_template.md`, or change it to suit your app. Its checklist is for the public template.
 
 ### 5. Push the code
 
@@ -205,9 +206,10 @@ If several people are developing at once, give each person their own Sheet and s
 | Add search, filters and sorting to a list | [Tables](docs/guides/tables.md) |
 | Choose who can sign in, and add users | [Users and access](docs/guides/users-and-access.md) |
 | Publish the app or an update | [Release a new version](docs/guides/releasing.md) |
-| Add a theme or contribute | [Contributing](CONTRIBUTING.md) |
+| Add a theme | [Add a theme](CONTRIBUTING.md#add-a-theme) |
+| Share an improvement from your app | [Bring a change back](CONTRIBUTING.md#bring-a-change-back-from-your-app) |
 
-If you use Claude Code, type `/add-feature` or `/add-theme` in the project. It asks what you need, then follows these guides. Other AI agents can start from [AGENTS.md](AGENTS.md).
+If you use Claude Code, type `/add-feature`, `/add-theme` or `/contribute-back` in the project. It asks what you need, then follows these guides. Other AI agents can start from [AGENTS.md](AGENTS.md).
 
 ## Themes
 
@@ -237,9 +239,10 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 │   └── erd.md               # Database diagram, made by a script
 ├── scripts/                 # Generators that run on your computer
 ├── .claude/skills/          # Guided tasks for Claude Code
+├── .github/                 # Automatic checks and the pull request checklist
 ├── .clasp.json.example      # Copy to .clasp.json and add your IDs
 ├── AGENTS.md                # Rules for AI coding agents
-└── CONTRIBUTING.md          # How to add a theme or change the code
+└── CONTRIBUTING.md          # How to add a theme or share a change
 ```
 
 ## Conventions
