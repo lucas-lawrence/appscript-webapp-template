@@ -29,4 +29,5 @@ If a theme needs something the variables can't do, add a variable to `src/views/
 - Follow the [conventions in the README](README.md#conventions). In particular, end helper function names with an underscore, so browsers can't call them.
 - Print values in views with `<?= ?>`, which escapes HTML. Use `<?!= ?>` only for HTML the app generated itself.
 - Test your change in your own Sheet and script. Say in the pull request what you tested.
+- If you use an AI coding agent, have it read [AGENTS.md](AGENTS.md) first. Check its work yourself before you open a pull request.
 - Never commit `.clasp.json`, login files or real people's data.

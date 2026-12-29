@@ -461,6 +461,7 @@ Creating a new deployment instead gives you a new URL.
 │   └── generate-erd.js         # Draws docs/erd.md from src/models
 ├── .clasp.json.example         # Copy to .clasp.json and add your IDs
 ├── .gitignore
+├── AGENTS.md                   # Rules for AI coding agents
 ├── CONTRIBUTING.md             # How to add a theme or change the code
 ├── LICENSE
 └── README.md
@@ -470,7 +471,6 @@ _Planned:_
 
 ```text
 docs/prd/                       # Product requirements, one file per feature
-AGENTS.md                       # Project rules for AI coding agents
 ```
 
 Write the PRD in `docs/prd/` before building a feature. It gives both developers and AI agents the same description of what to build.
@@ -497,7 +497,8 @@ Write the PRD in `docs/prd/` before building a feature. It gives both developers
 - [x] Forms: send data from a page to a controller
 - [x] Manage users from the app
 - [x] Script that generates the Mermaid ER diagram from the models
-- [ ] `AGENTS.md` and a PRD template
+- [x] `AGENTS.md` for AI coding agents
+- [ ] PRD template
 
 ## Troubleshooting
 
