@@ -153,7 +153,7 @@ The first push asks whether to overwrite the manifest (`appsscript.json`). Answe
 ### 6. Set up the Sheet
 
 1. Reload the script editor if it was already open, because it doesn't show newly pushed files by itself. Then open `setup.gs`, select `setupDatabase` and click **Run**.
-2. Approve the permissions Google asks for. One of them is to send email as you, which the app uses only for sign-in codes. If Google warns that the app is not verified, that is expected for your own script.
+2. Approve the permissions Google asks for. Tick every box. One of them is to send email as you, which the app uses only for sign-in codes. If the run stops to ask, run it again afterwards. If Google warns that the app is not verified, that is expected for your own script.
 3. Check the Sheet. It now has a `roles` tab and a `users` tab, with you as the first admin.
 4. In the script editor, choose **Deploy → Test deployments** and open the web app URL. You should see "Your app is running". Click the circle at the top right to see your email address and role. This link only works for people who can edit the script. Everyone else needs a [release](docs/guides/releasing.md).
 
