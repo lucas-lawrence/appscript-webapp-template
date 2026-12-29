@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- Apps Script shows pages in a frame. This makes links open in the full window. -->
+    <base target="_top">
+    <!-- Placeholder styles until the theme is built. -->
+    <style>
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1f2933; }
+      header, main { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+      header a { font-weight: 600; color: inherit; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <header><a href="<?= urlFor_(DEFAULT_PAGE) ?>"><?= APP.name ?></a></header>
+    <main><?!= content ?></main>
+  </body>
+</html>

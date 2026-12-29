@@ -2,7 +2,7 @@
 
 A starting point for building small internal web apps on Google Apps Script, with a Google Sheet as the database and a Rails-style MVC structure.
 
-> **Status: early.** The setup steps below are ready to follow. The app code is not built yet, so there is nothing in `src/` to push. Anything marked _planned_ is a design we intend to build. See the [roadmap](#roadmap).
+> **Status: early.** The skeleton works: routing, a controller, a shared layout and error pages. Models and the Google Sheet connection are not built yet. Anything marked _planned_ is a design we intend to build. See the [roadmap](#roadmap).
 
 ## Contents
 
@@ -126,7 +126,9 @@ Git ignores `.clasp.json`, so your IDs stay out of the repository and each devel
 
 ### 4. Rename the app
 
-Replace this README's title and introduction with your app's own, and remove the sections that only describe the template.
+- Set the app's name in `src/config/app.js`.
+- Set `timeZone` in `src/appsscript.json` if you are not in Singapore.
+- Replace this README's title and introduction with your app's own, and remove the sections that only describe the template.
 
 ### 5. Push the code
 
@@ -137,6 +139,8 @@ clasp open-script
 ```
 
 The first push asks whether to overwrite the manifest (`appsscript.json`). Answer yes.
+
+In the script editor, choose **Deploy → Test deployments** and open the web app URL. You should see "Your app is running".
 
 ### 6. Commit
 
@@ -161,7 +165,20 @@ When the change works, commit it and open a pull request.
 
 > **`clasp push` replaces all the code in the Apps Script project.** Make edits locally, not in the online editor. If someone did edit online, commit your local work first, then run `clasp pull` and review the difference with `git diff`.
 
+### Add a page
+
+1. Add an action to a controller in `src/controllers/`. It returns `render_('products/index', { title: 'Products' })`.
+2. Create the view, here `src/views/products/index.html`. Print values with `<?= value ?>`, which escapes HTML.
+3. Add a line to `src/config/routes.js`: `'products': (request) => ProductsController.index(request),`
+4. Open the app's URL with `?page=products` at the end. In views, build links with `urlFor_('products')`.
+
+End helper function names with an underscore, as in `render_`. Anyone who can open the app can call any other top-level function from their browser. Also avoid `c` and `sid` as URL parameter names, because Apps Script reserves them.
+
+### Work with others
+
 If several people are developing at once, give each person their own Sheet and script, set in their own `.clasp.json`, so they don't overwrite each other.
+
+### Useful commands
 
 | Command | What it does |
 |---|---|
@@ -177,12 +194,26 @@ If several people are developing at once, give each person their own Sheet and s
 
 Users open a URL ending in `/exec`, which stays on a fixed version until you release again.
 
-**First release:** in the script editor, choose **Deploy → New deployment → Web app** and set:
+**First release:** decide who can use the app in the `webapp` section of `src/appsscript.json`. Change it there, not in the online editor, because `clasp push` replaces the online settings.
 
-- **Execute as**
-  - **Me:** users don't need access to the Sheet. The app must check for itself what each user is allowed to do.
-  - **User accessing the web app:** the app uses each user's own permissions, so every user needs access to the Sheet.
-- **Who has access:** choose the smallest group that works.
+| Setting | Value | Meaning |
+|---|---|---|
+| `access` | `MYSELF` (template default) | Only you |
+| | `DOMAIN` | Anyone in your Google Workspace organisation |
+| | `ANYONE` | Anyone signed in to a Google account |
+| | `ANYONE_ANONYMOUS` | Anyone, without signing in |
+| `executeAs` | `USER_DEPLOYING` (template default) | Runs as you. Users don't need access to the Sheet, so the app must check what each user is allowed to do. |
+| | `USER_ACCESSING` | Runs as each user, so every user needs access to the Sheet. |
+
+> User access checks are not built yet. Keep `access` as `MYSELF` until your app has them.
+
+Then push and create the deployment:
+
+```bash
+clasp push
+clasp create-deployment --description "First release"
+clasp open-web-app <deploymentId>
+```
 
 **Later releases:** update the same deployment so the URL stays the same.
 
@@ -196,31 +227,36 @@ Creating a new deployment instead gives you a new URL.
 
 ## Folder structure
 
-_Planned._ Only `README.md`, `.clasp.json.example` and `.gitignore` exist today.
-
 ```text
 .
-├── src/                    # The only folder uploaded to Apps Script
-│   ├── appsscript.json     # Manifest: time zone, permissions, web app settings
-│   ├── main.js             # Entry points: doGet and doPost
+├── src/                        # The only folder uploaded to Apps Script
+│   ├── appsscript.json         # Manifest: time zone and web app access
+│   ├── main.js                 # Entry point: doGet
 │   ├── config/
-│   │   └── routes.js       # Maps each page to a controller action
-│   ├── core/               # Shared framework code; apps rarely change this
-│   ├── models/             # One file per model, one Sheet tab per model
-│   ├── controllers/        # One file per resource
+│   │   ├── app.js              # App name and settings
+│   │   └── routes.js           # Maps each page to a controller action
+│   ├── core/                   # Shared framework code; apps rarely change this
+│   │   ├── router.js           # Finds the action, handles errors, builds links
+│   │   └── view.js             # Renders a view inside the layout
+│   ├── controllers/            # One file per resource
 │   └── views/
-│       ├── layouts/        # Page shell shared by every page
-│       ├── theme/          # Colours, type and shared components
-│       └── products/       # Example: the pages for one resource
-├── docs/
-│   ├── prd/                # Product requirements, one file per feature
-│   └── erd.md              # Generated diagram; do not edit by hand
-├── scripts/
-│   └── generate-erd.js     # Builds docs/erd.md from src/models
-├── .clasp.json.example     # Copy to .clasp.json and add your IDs
+│       ├── layouts/            # Page shell shared by every page
+│       ├── errors/             # "Not found" and "something went wrong" pages
+│       └── home/               # One folder per resource
+├── .clasp.json.example         # Copy to .clasp.json and add your IDs
 ├── .gitignore
-├── AGENTS.md               # Project rules for AI coding agents
 └── README.md
+```
+
+_Planned:_
+
+```text
+src/models/                     # One file per model, one Sheet tab per model
+src/views/theme/                # Colours, type and shared components
+docs/prd/                       # Product requirements, one file per feature
+docs/erd.md                     # Generated diagram; do not edit by hand
+scripts/generate-erd.js         # Builds docs/erd.md from src/models
+AGENTS.md                       # Project rules for AI coding agents
 ```
 
 Write the PRD in `docs/prd/` before building a feature. It gives both developers and AI agents the same description of what to build.
@@ -274,10 +310,10 @@ erDiagram
 
 - [x] Setup guide
 - [x] `.clasp.json.example` and `.gitignore`
-- [ ] Project skeleton: `src/` and manifest
+- [x] Project skeleton: manifest, page routing, controller, layout and error pages
 - [ ] Models: base model, Sheet setup, and create, read, update and delete
-- [ ] Controllers and routing
-- [ ] Views: layout and first theme
+- [ ] Forms: send data from a page to a controller
+- [ ] First theme
 - [ ] Example resource that uses every layer
 - [ ] User access: who can sign in and what each person can do
 - [ ] Script that generates the Mermaid ER diagram from the models
