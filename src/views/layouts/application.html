@@ -3,16 +3,55 @@
   <head>
     <!-- Apps Script shows pages in a frame. This makes links open in the full window. -->
     <base target="_top">
-    <!-- Placeholder styles until the theme is built. -->
-    <style>
-      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1f2933; }
-      header, main { max-width: 60rem; margin: 0 auto; padding: 1rem; }
-      th, td { padding: 0.25rem 1rem 0.25rem 0; text-align: left; }
-      header a { font-weight: 600; color: inherit; text-decoration: none; }
-    </style>
+    <?!= renderTemplate_('themes/' + APP.theme) ?>
+    <?!= renderTemplate_('layouts/components') ?>
   </head>
   <body>
-    <header><a href="<?= urlFor_(DEFAULT_PAGE) ?>"><?= APP.name ?></a></header>
+    <header class="topbar">
+      <a class="brand" href="<?= urlFor_(DEFAULT_PAGE) ?>"><?= APP.name ?></a>
+      <? if (mainMenu.length) { ?>
+      <nav class="menu" aria-label="Main">
+        <? mainMenu.forEach((item) => { ?>
+        <a href="<?= urlFor_(item.page) ?>" <? if (item.page === page) { ?>aria-current="page"<? } ?>><?!= icon_(item.icon) ?><?= item.label ?></a>
+        <? }); ?>
+      </nav>
+      <? } ?>
+      <? if (user) { ?>
+      <details class="account">
+        <summary class="avatar" aria-label="Your account"><?= initial_(user) ?></summary>
+        <div class="account-details">
+          <? if (user.name) { ?><strong><?= user.name ?></strong><? } ?>
+          <span><?= user.email ?></span>
+          <span class="badge"><?= user.role ?></span>
+        </div>
+      </details>
+      <? } ?>
+    </header>
     <main><?!= content ?></main>
+    <footer>
+      <span><?= APP.name ?></span>
+      <? if (footerMenu.length) { ?>
+      <nav aria-label="Footer">
+        <? footerMenu.forEach((item) => { ?>
+        <a href="<?= urlFor_(item.page) ?>"><?= item.label ?></a>
+        <? }); ?>
+      </nav>
+      <? } ?>
+    </footer>
+    <script>
+      /* Close the account menu on an outside click or Escape. */
+      (function () {
+        const account = document.querySelector('.account');
+        if (!account) return;
+        document.addEventListener('click', (event) => {
+          if (!account.contains(event.target)) account.open = false;
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape' || !account.open) return;
+          account.open = false;
+          account.querySelector('summary').focus();
+        });
+      })();
+    </script>
   </body>
 </html>

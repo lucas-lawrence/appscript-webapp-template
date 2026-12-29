@@ -8,7 +8,14 @@
 function render_(view, data = {}) {
   const title = data.title ? `${data.title} | ${APP.name}` : APP.name;
   const content = renderTemplate_(view, data);
-  const html = renderTemplate_('layouts/application', { content });
+  const { page, user } = currentRequest_;
+  const html = renderTemplate_('layouts/application', {
+    content,
+    page,
+    user,
+    mainMenu: menuFor_(NAVIGATION.main, user),
+    footerMenu: menuFor_(NAVIGATION.footer, user),
+  });
 
   return HtmlService.createHtmlOutput(html)
     .setTitle(title)
@@ -20,4 +27,22 @@ function renderTemplate_(view, data = {}) {
   const template = HtmlService.createTemplateFromFile(`views/${view}`);
   Object.assign(template, data);
   return template.evaluate().getContent();
+}
+
+/** Keeps only the menu items this person can open. */
+function menuFor_(items, user) {
+  if (APP.requireUser !== false && !user) return [];
+  return items.filter((item) => hasOwn_(ROUTES, item.page) && canOpen_(item.page, user));
+}
+
+/** Returns an icon from src/config/icons.js as HTML. Print it with <?!= ?>. */
+function icon_(name) {
+  if (!hasOwn_(ICONS, name)) return '';
+  return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+}
+
+/** First letter of a person's name or email, for their avatar. */
+function initial_(user) {
+  const [letter = '?'] = (user.name || user.email || '').trim();
+  return letter.toUpperCase();
 }

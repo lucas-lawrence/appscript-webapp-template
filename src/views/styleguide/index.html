@@ -1,0 +1,68 @@
+<div class="page-header">
+  <h1>Style guide</h1>
+  <p class="muted">Every shared component in the <?= APP.theme ?> theme. Check it in light and dark mode after changing a theme.</p>
+</div>
+
+<section class="section">
+  <h2 class="section-label">Filters</h2>
+  <div class="row">
+    <a class="chip" href="<?= urlFor_('styleguide') ?>" aria-current="true">All</a>
+    <a class="chip" href="<?= urlFor_('styleguide') ?>">Open</a>
+    <a class="chip" href="<?= urlFor_('styleguide') ?>">Closed</a>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-label">Buttons</h2>
+  <div class="row">
+    <button class="button primary" type="button">Save</button>
+    <button class="button" type="button">Cancel</button>
+    <button class="button danger" type="button">Delete</button>
+    <button class="button primary" type="button" disabled>Saving</button>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-label">Messages and labels</h2>
+  <p class="message">The report updates every morning.</p>
+  <p class="message success">Changes saved.</p>
+  <p class="message danger">Changes were not saved. Check the fields below.</p>
+  <div class="row">
+    <span class="badge">Draft</span>
+    <span class="badge success">Active</span>
+    <span class="badge danger">Overdue</span>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-label">Form</h2>
+  <div class="card">
+    <div class="field">
+      <label for="sample-name">Name</label>
+      <input id="sample-name" type="text" value="Sam Example">
+    </div>
+    <div class="field">
+      <label for="sample-email">Email</label>
+      <input id="sample-email" type="email" aria-invalid="true" aria-describedby="sample-email-error">
+      <span class="field-error" id="sample-email-error">Email is required</span>
+    </div>
+    <div class="field">
+      <label for="sample-role">Role</label>
+      <select id="sample-role"><option>member</option><option>admin</option></select>
+    </div>
+    <label class="check"><input type="checkbox" checked> Active</label>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-label">Table</h2>
+  <div class="table-card">
+    <table>
+      <thead><tr><th>Task</th><th>Status</th><th class="number">Hours</th></tr></thead>
+      <tbody>
+        <tr><td>Write the guide</td><td><span class="badge success">Done</span></td><td class="number">3.5</td></tr>
+        <tr><td>Review the theme</td><td><span class="badge">Open</span></td><td class="number">12.0</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

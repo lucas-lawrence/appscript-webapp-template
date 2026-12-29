@@ -2,7 +2,7 @@
 
 A starting point for building small web apps, for personal projects or teams, on Google Apps Script, with a Google Sheet as the database and a Rails-style MVC structure.
 
-> **Status: early.** Pages, models, the Google Sheet connection and Google sign-in are built. Forms and a theme are not. Anything marked _planned_ is a design we intend to build. See the [roadmap](#roadmap).
+> **Status: early.** Pages, models, the Google Sheet connection, Google sign-in and the first theme are built. Forms are not. Anything marked _planned_ is a design we intend to build. See the [roadmap](#roadmap).
 
 ## Contents
 
@@ -12,11 +12,13 @@ A starting point for building small web apps, for personal projects or teams, on
 - [Users and access](#users-and-access)
 - [Daily workflow](#daily-workflow)
 - [Models](#models)
+- [Themes](#themes)
 - [Release a new version](#release-a-new-version)
 - [Folder structure](#folder-structure)
 - [Conventions](#conventions)
 - [Roadmap](#roadmap)
 - [Troubleshooting](#troubleshooting)
+- [License](#license)
 
 ## How it works
 
@@ -147,7 +149,7 @@ The first push asks whether to overwrite the manifest (`appsscript.json`). Answe
 1. Reload the script editor if it was already open, because it doesn't show newly pushed files by itself. Then open `setup.gs`, select `setupDatabase` and click **Run**.
 2. Approve the permissions Google asks for. If Google warns that the app is not verified, that is expected for your own script.
 3. Check the Sheet. It now has a `roles` tab and a `users` tab, with you as the first admin.
-4. In the script editor, choose **Deploy → Test deployments** and open the web app URL. You should see "Your app is running" and your email address.
+4. In the script editor, choose **Deploy → Test deployments** and open the web app URL. You should see "Your app is running". Click the circle at the top right to see your email address and role.
 
 For a dashboard that needs no user list, set `requireUser: false` in `src/config/app.js` before you run `setupDatabase`. The two tabs are then not created.
 
@@ -217,7 +219,8 @@ When the change works, commit it and open a pull request.
 1. Add an action to a controller in `src/controllers/`. It returns `render_('products/index', { title: 'Products' })`.
 2. Create the view, here `src/views/products/index.html`. Print values with `<?= value ?>`, which escapes HTML.
 3. Add a line to `src/config/routes.js`: `'products': (request) => ProductsController.index(request),`
-4. Open the app's URL with `?page=products` at the end. In views, build links with `urlFor_('products')`.
+4. To show it in the menu, add it to `src/config/navigation.js`. People only see links to pages their role can open.
+5. Open the app's URL with `?page=products` at the end. In views, build links with `urlFor_('products')`.
 
 End helper function names with an underscore, as in `render_`. Anyone who can open the app can call any other top-level function from their browser. Also avoid `c` and `sid` as URL parameter names, because Apps Script reserves them.
 
@@ -287,6 +290,17 @@ erDiagram
     }
 ```
 
+## Themes
+
+The app uses the `floating-pill` theme: a floating menu, rounded cards and a dotted page. It follows each visitor's light or dark setting. See the [theme gallery](docs/themes/README.md) for every theme and the idea behind it.
+
+![The style guide page in the floating-pill theme](docs/themes/floating-pill-light.png)
+
+- **Choose a theme:** set `theme` in `src/config/app.js` to a file name in `src/views/themes/`, without `.html`.
+- **Change colours, fonts or shapes:** edit the values in the theme's file. Every page updates.
+- **See every component:** open the app with `?page=styleguide` at the end of the URL, then copy the HTML you need from `src/views/styleguide/index.html`. To hide this page in a finished app, remove it from `routes.js` and `navigation.js`.
+- **Add your own:** follow [Add a theme](CONTRIBUTING.md#add-a-theme). For a company theme, add the file to your app's private repository.
+
 ## Release a new version
 
 Users open a URL ending in `/exec`, which stays on a fixed version until you release again.
@@ -320,7 +334,9 @@ Creating a new deployment instead gives you a new URL.
 │   ├── main.js                 # Entry point: doGet
 │   ├── setup.js                # setupDatabase: creates tabs, roles and the first admin
 │   ├── config/
-│   │   ├── app.js              # App name and whether users must be listed
+│   │   ├── app.js              # App name, theme and whether users must be listed
+│   │   ├── icons.js            # Icons for the menu
+│   │   ├── navigation.js       # Links in the menu and footer
 │   │   └── routes.js           # Maps each page to a controller action
 │   ├── core/                   # Shared framework code; apps rarely change this
 │   │   ├── auth.js             # Finds the signed-in user and their role
@@ -332,19 +348,24 @@ Creating a new deployment instead gives you a new URL.
 │   ├── models/                 # One file per model, one Sheet tab per model
 │   ├── controllers/            # One file per resource
 │   └── views/
-│       ├── layouts/            # Page shell shared by every page
+│       ├── layouts/            # Page shell and shared components
+│       ├── themes/             # One file per theme
 │       ├── errors/             # "Not found", "no access" and other error pages
-│       ├── home/
-│       └── users/              # One folder per resource
+│       ├── home/               # One folder per resource
+│       ├── styleguide/
+│       └── users/
+├── docs/
+│   └── themes/                 # Theme gallery and screenshots
 ├── .clasp.json.example         # Copy to .clasp.json and add your IDs
 ├── .gitignore
+├── CONTRIBUTING.md             # How to add a theme or change the code
+├── LICENSE
 └── README.md
 ```
 
 _Planned:_
 
 ```text
-src/views/theme/                # Colours, type and shared components
 docs/prd/                       # Product requirements, one file per feature
 docs/erd.md                     # Generated diagram; do not edit by hand
 scripts/generate-erd.js         # Builds docs/erd.md from src/models
@@ -370,9 +391,9 @@ Write the PRD in `docs/prd/` before building a feature. It gives both developers
 - [x] Project skeleton: manifest, page routing, controller, layout and error pages
 - [x] Models: Sheet setup, validation, and create, read, update and delete
 - [x] User access: Google sign-in, users and roles
+- [x] First theme, style guide and contributor guide
 - [ ] Forms: send data from a page to a controller
 - [ ] Manage users from the app
-- [ ] First theme
 - [ ] Script that generates the Mermaid ER diagram from the models
 - [ ] `AGENTS.md` and a PRD template
 
@@ -389,3 +410,7 @@ Write the PRD in `docs/prd/` before building a feature. It gives both developers
 | `clasp push` uploads nothing | Check that `rootDir` in `.clasp.json` is `src`, then run `clasp show-file-status`. |
 | Changes appear at `/dev` but not `/exec` | `/exec` only changes when you [release](#release-a-new-version). |
 | `clasp push` went to the wrong script | Check `scriptId` in `.clasp.json`. Restore the other script by pushing its own code from Git. |
+
+## License
+
+[MIT](LICENSE). You can use, change and share this template, including in commercial projects, as long as you keep the copyright notice.

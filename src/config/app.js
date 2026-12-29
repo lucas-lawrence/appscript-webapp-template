@@ -2,6 +2,9 @@
 const APP = {
   name: 'My App',
 
+  /** A file name in src/views/themes, without .html. */
+  theme: 'floating-pill',
+
   /**
    * true:  only active people in the `users` tab can open the app.
    * false: no user check, and no `users` or `roles` tabs. Suits simple dashboards.

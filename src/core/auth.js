@@ -20,6 +20,12 @@ function currentUser_() {
   return role ? { ...matches[0], role: role.name } : null;
 }
 
+/** Checks a page's `roles`, if it has any. Used for both access and menus. */
+function canOpen_(page, user) {
+  const { roles } = ROUTES[page];
+  return !roles || Boolean(user && roles.includes(user.role));
+}
+
 function renderNoAccess_() {
   return render_('errors/no_access', {
     title: 'No access',

@@ -1,16 +1,21 @@
-<h1>Users</h1>
-<table>
-  <thead>
-    <tr><th>Email</th><th>Name</th><th>Role</th><th>Active</th></tr>
-  </thead>
-  <tbody>
-    <? users.forEach((user) => { ?>
-    <tr>
-      <td><?= user.email || '' ?></td>
-      <td><?= user.name || '' ?></td>
-      <td><?= user.role ?></td>
-      <td><?= user.active ? 'Yes' : 'No' ?></td>
-    </tr>
-    <? }); ?>
-  </tbody>
-</table>
+<div class="page-header">
+  <h1>Users</h1>
+  <p class="muted">People who can open this app.</p>
+</div>
+<div class="table-card">
+  <table>
+    <thead>
+      <tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <? users.forEach((user) => { ?>
+      <tr>
+        <td><?= user.email || '' ?></td>
+        <td><?= user.name || '' ?></td>
+        <td><?= user.role ?></td>
+        <td><? if (user.active) { ?><span class="badge success">Active</span><? } else { ?><span class="badge">Inactive</span><? } ?></td>
+      </tr>
+      <? }); ?>
+    </tbody>
+  </table>
+</div>

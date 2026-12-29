@@ -1,0 +1,145 @@
+<!-- Shared by every theme. Use the theme's variables here, never fixed colours or fonts. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--page);
+    background-image: var(--page-pattern);
+    background-size: var(--page-pattern-size);
+    color: var(--text);
+    font: var(--font-size)/1.5 var(--font);
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.125rem; }
+  p { margin: 0; max-width: 70ch; }
+  code { font-size: 0.9em; overflow-wrap: anywhere; }
+  .icon { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Header: brand, menu, account */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: 0.875rem 1.25rem;
+    pointer-events: none; /* Clicks between the floating parts reach the page. */
+  }
+  .topbar > * { pointer-events: auto; }
+  .brand { justify-self: start; font-weight: 700; text-decoration: none; }
+  .menu {
+    grid-column: 2;
+    display: flex;
+    gap: 0.25rem;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0.375rem;
+    background: var(--surface);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow);
+  }
+  .menu a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .menu a:hover, .menu a[aria-current] { background: var(--surface-hover); }
+  .menu a:focus-visible { outline-offset: -2px; }
+
+  .account { grid-column: 3; justify-self: end; position: relative; }
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--avatar);
+    color: var(--on-avatar);
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+  .avatar::-webkit-details-marker { display: none; }
+  .account-details {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    display: grid;
+    gap: 0.25rem;
+    justify-items: start;
+    width: max-content;
+    max-width: min(20rem, calc(100vw - 2.5rem));
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow);
+    overflow-wrap: anywhere;
+  }
+
+  /* Page */
+  main { flex: 1; display: grid; align-content: start; gap: 1.5rem; width: 100%; max-width: 75rem; margin: 0 auto; padding: 1.25rem; }
+  main > * { min-width: 0; }
+  .page-header { display: grid; gap: 0.25rem; }
+  .muted { color: var(--text-muted); }
+  .section { display: grid; gap: 0.75rem; }
+  .section > * { min-width: 0; }
+  .section-label { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; width: 100%; max-width: 75rem; margin: 0 auto; padding: 1.25rem; font-size: 0.875rem; color: var(--text-muted); }
+  footer nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+  footer a { color: var(--text); font-weight: 600; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* Card and table */
+  .card { display: grid; gap: 0.75rem; padding: 1.25rem; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow); }
+  .table-card { overflow-x: auto; padding: 0.5rem 0; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; font-size: inherit; }
+  th, td { padding: 0.625rem 1.25rem; text-align: left; }
+  th { font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
+  td { border-top: 1px solid var(--border); }
+  .number { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Filter chips, buttons and labels */
+  .chip, .button { display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font: inherit; text-decoration: none; cursor: pointer; }
+  .chip { padding: 0.25rem 0.875rem; font-size: 0.875rem; }
+  .button { padding: 0.5rem 1.25rem; font-weight: 600; }
+  .chip:hover, .button:hover { background: var(--surface-hover); }
+  .chip[aria-current], .button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .button.primary:hover { opacity: 0.88; }
+  .button.danger { color: var(--danger); }
+  .button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .badge { display: inline-block; padding: 0.125rem 0.625rem; border-radius: var(--radius-pill); background: var(--neutral-surface); font-size: 0.8125rem; white-space: nowrap; }
+  .badge.success, .message.success { background: var(--success-surface); color: var(--success); }
+  .badge.danger, .message.danger { background: var(--danger-surface); color: var(--danger); }
+  .message { padding: 0.75rem 1.25rem; border-radius: var(--radius-field); background: var(--neutral-surface); }
+
+  /* Form fields */
+  .field { display: grid; gap: 0.25rem; max-width: 28rem; }
+  .field label { font-weight: 600; }
+  .field input, .field select, .field textarea { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid var(--field-border); border-radius: var(--radius-field); background: var(--surface); color: var(--text); font: inherit; }
+  .field [aria-invalid="true"] { border-color: var(--danger); }
+  .field-error { font-size: 0.875rem; color: var(--danger); }
+  .check { display: flex; align-items: center; gap: 0.5rem; }
+  .check input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--accent); }
+
+  @media (max-width: 45rem) {
+    .topbar { grid-template-columns: 1fr auto; }
+    .menu { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+    .account { grid-column: 2; }
+    .field input, .field select, .field textarea { font-size: 1rem; } /* Stops iPhones zooming in. */
+  }
+</style>

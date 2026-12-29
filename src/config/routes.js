@@ -12,6 +12,7 @@
 const ROUTES = {
   'home': (request) => HomeController.index(request),
   'users': { roles: ['admin'], action: (request) => UsersController.index(request) },
+  'styleguide': (request) => StyleguideController.index(request),
 };
 
 const DEFAULT_PAGE = 'home';
