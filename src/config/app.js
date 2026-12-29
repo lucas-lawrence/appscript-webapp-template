@@ -2,6 +2,12 @@
 const APP = {
   name: 'My App',
 
+  /**
+   * Languages people can choose under their avatar, from src/config/languages.js.
+   * The first is used until someone chooses. List only one to turn the choice off.
+   */
+  languages: ['en', 'id'],
+
   /** A file name in src/views/themes, without .html. */
   theme: 'floating-pill',
 

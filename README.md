@@ -136,6 +136,7 @@ Git ignores `.clasp.json`, so your IDs stay out of the repository and each devel
 ### 4. Rename the app
 
 - Set the app's name in `src/config/app.js`.
+- Choose the languages there too. The template offers English and Bahasa Indonesia. For English only, use `languages: ['en']`.
 - Set `timeZone` in `src/appsscript.json` if you are not in Singapore.
 - Replace this README's title and introduction with your app's own, and remove the sections that only describe the template. The guides in `docs/guides/` still apply to your app.
 - Delete `.github/pull_request_template.md`, or change it to suit your app. Its checklist is for the public template.
@@ -206,6 +207,7 @@ If several people are developing at once, give each person their own Sheet and s
 | Write or change a page or form | [Pages and forms](docs/guides/pages-and-forms.md) |
 | Add search, filters and sorting to a list | [Tables](docs/guides/tables.md) |
 | Choose who can sign in, and add users | [Users and access](docs/guides/users-and-access.md) |
+| Change text, add a language or turn the choice off | [Languages](docs/guides/languages.md) |
 | Publish the app or an update | [Release a new version](docs/guides/releasing.md) |
 | Add a theme | [Add a theme](CONTRIBUTING.md#add-a-theme) |
 | Share an improvement from your app | [Bring a change back](CONTRIBUTING.md#bring-a-change-back-from-your-app) |
@@ -229,7 +231,7 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 │   ├── appsscript.json      # Time zone and who can open the app
 │   ├── main.js              # Entry points for pages and forms
 │   ├── setup.js             # setupDatabase: creates tabs, roles and the first admin
-│   ├── config/              # App name, routes, menu and icons
+│   ├── config/              # App name, routes, menu, icons and text in each language
 │   ├── core/                # Shared framework code; apps rarely change this
 │   ├── models/              # One file per model, one Sheet tab per model
 │   ├── controllers/         # What each page and form does
