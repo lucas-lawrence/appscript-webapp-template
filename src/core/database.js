@@ -1,0 +1,118 @@
+let lockHeld_ = false;
+
+/** Runs a change while no other request can write. Calls can be nested. */
+function withLock_(callback) {
+  if (lockHeld_) return callback();
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000); // Throws if another write takes longer than 10 seconds.
+  lockHeld_ = true;
+  try {
+    return callback();
+  } finally {
+    lockHeld_ = false;
+    try {
+      SpreadsheetApp.flush(); // Save everything before the next writer starts.
+    } finally {
+      lock.releaseLock();
+    }
+  }
+}
+
+/** Returns a tab, or null if it does not exist. */
+function findTab_(table) {
+  try {
+    return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(table);
+  } catch (cause) {
+    throw namedError_('DatabaseAccessError', `Could not open the Sheet: ${cause.message}`);
+  }
+}
+
+/** Reads a model's whole tab in one call. Rows without an id are skipped. */
+function readTable_(model) {
+  const sheet = findTab_(model.table);
+  if (!sheet) throw namedError_('SetupError', `Tab "${model.table}" is missing. Run setupDatabase.`);
+
+  const [headerRow, ...dataRows] = sheet.getDataRange().getValues();
+  const headers = headerRow.map(String);
+  const columns = Object.keys(model.columns);
+  const missing = columns.filter((column) => !headers.includes(column));
+  if (missing.length) {
+    throw namedError_('SetupError', `Tab "${model.table}" has no column: ${missing.join(', ')}. Run setupDatabase.`);
+  }
+
+  const rows = dataRows
+    .map((cells, index) => {
+      const record = {};
+      columns.forEach((column) => {
+        record[column] = fromCell_(model.columns[column].type, cells[headers.indexOf(column)]);
+      });
+      return { rowNumber: index + 2, record };
+    })
+    .filter((row) => row.record.id);
+
+  return { sheet, headers, rows };
+}
+
+/** Converts a cell to a JavaScript value. Blank or unreadable cells become null. */
+function fromCell_(type, cell) {
+  if (cell === '' || cell === null || cell === undefined) return null;
+  if (type === 'boolean') return String(cell).trim().toLowerCase() === 'true';
+  if (type === 'number') return Number.isFinite(Number(cell)) ? Number(cell) : null;
+  if (type === 'datetime') {
+    const date = new Date(cell);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+  return String(cell);
+}
+
+/**
+ * Converts a value for saving. The leading apostrophe tells Sheets to keep text
+ * as text, so "=SUM(A1)" is not run as a formula and "00123" keeps its zeros.
+ */
+function toCell_(type, value) {
+  if (value === null) return '';
+  return type === 'string' ? `'${value}` : value;
+}
+
+/** Creates a model's tab and any missing headers, then completes rows typed by hand. */
+function ensureTab_(model) {
+  const sheet = findTab_(model.table)
+    || SpreadsheetApp.getActiveSpreadsheet().insertSheet(model.table);
+
+  const width = sheet.getLastColumn();
+  const headers = width ? sheet.getRange(1, 1, 1, width).getValues()[0].map(String) : [];
+  const missing = Object.keys(model.columns).filter((column) => !headers.includes(column));
+  if (missing.length) {
+    const extra = width + missing.length - sheet.getMaxColumns();
+    if (extra > 0) sheet.insertColumnsAfter(sheet.getMaxColumns(), extra);
+    sheet.getRange(1, width + 1, 1, missing.length).setValues([missing]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+    headers.push(...missing);
+  }
+
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const now = new Date();
+  const automatic = { id: () => toCell_('string', Utilities.getUuid()), created_at: () => now, updated_at: () => now };
+  const isBlank = (cell) => cell === '' || cell === false; // An unticked checkbox is false.
+  sheet.getRange(2, 1, lastRow - 1, headers.length).getValues().forEach((cells, index) => {
+    const hasData = headers.some((header, i) => hasOwn_(model.columns, header) && !isBlank(cells[i]));
+    if (!hasData || cells[headers.indexOf('id')] !== '') return;
+    Object.keys(automatic).forEach((column) => {
+      const position = headers.indexOf(column);
+      if (cells[position] === '') sheet.getRange(index + 2, position + 1).setValue(automatic[column]());
+    });
+  });
+}
+
+/** Stops other Sheet editors changing a tab. The Sheet's owner always can. */
+function protectTab_(table) {
+  const sheet = findTab_(table);
+  if (sheet.getProtections(SpreadsheetApp.ProtectionType.SHEET).length) return;
+
+  const protection = sheet.protect().setDescription('Controls who can use the app');
+  protection.addEditor(Session.getEffectiveUser());
+  protection.removeEditors(protection.getEditors());
+  if (protection.canDomainEdit()) protection.setDomainEdit(false);
+}

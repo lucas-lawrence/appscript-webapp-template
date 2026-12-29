@@ -1,15 +1,17 @@
 # Apps Script Web App Template
 
-A starting point for building small internal web apps on Google Apps Script, with a Google Sheet as the database and a Rails-style MVC structure.
+A starting point for building small web apps, for personal projects or teams, on Google Apps Script, with a Google Sheet as the database and a Rails-style MVC structure.
 
-> **Status: early.** The skeleton works: routing, a controller, a shared layout and error pages. Models and the Google Sheet connection are not built yet. Anything marked _planned_ is a design we intend to build. See the [roadmap](#roadmap).
+> **Status: early.** Pages, models, the Google Sheet connection and Google sign-in are built. Forms and a theme are not. Anything marked _planned_ is a design we intend to build. See the [roadmap](#roadmap).
 
 ## Contents
 
 - [How it works](#how-it-works)
 - [Prerequisites](#prerequisites)
 - [Create a new app from this template](#create-a-new-app-from-this-template)
+- [Users and access](#users-and-access)
 - [Daily workflow](#daily-workflow)
+- [Models](#models)
 - [Release a new version](#release-a-new-version)
 - [Folder structure](#folder-structure)
 - [Conventions](#conventions)
@@ -140,9 +142,16 @@ clasp open-script
 
 The first push asks whether to overwrite the manifest (`appsscript.json`). Answer yes.
 
-In the script editor, choose **Deploy → Test deployments** and open the web app URL. You should see "Your app is running".
+### 6. Set up the Sheet
 
-### 6. Commit
+1. Reload the script editor if it was already open, because it doesn't show newly pushed files by itself. Then open `setup.gs`, select `setupDatabase` and click **Run**.
+2. Approve the permissions Google asks for. If Google warns that the app is not verified, that is expected for your own script.
+3. Check the Sheet. It now has a `roles` tab and a `users` tab, with you as the first admin.
+4. In the script editor, choose **Deploy → Test deployments** and open the web app URL. You should see "Your app is running" and your email address.
+
+For a dashboard that needs no user list, set `requireUser: false` in `src/config/app.js` before you run `setupDatabase`. The two tabs are then not created.
+
+### 7. Commit
 
 ```bash
 git add .
@@ -151,6 +160,44 @@ git push
 ```
 
 `git status` should not list `.clasp.json`. If it does, check that `.gitignore` came across from the template.
+
+## Users and access
+
+Visitors sign in with their Google account, and the app looks up their email in the `users` tab. There are no passwords to store. Anyone who is not listed, or whose `active` value is not `TRUE`, sees a "no access" page.
+
+### Choose who can sign in
+
+Set these in the `webapp` section of `src/appsscript.json`:
+
+| | Any Google account, including Gmail (default) | Company accounts only |
+|---|---|---|
+| `access` | `ANYONE` | `DOMAIN` |
+| `executeAs` | `USER_ACCESSING` | `USER_DEPLOYING` |
+| The app runs as | Each visitor | You |
+| Share the Sheet with users? | Yes | No |
+| Needs Google Workspace? | No | Yes |
+
+The app runs as each visitor by default because Google usually hides a visitor's email when an app runs as you, unless you are both in the same Workspace organisation. The app cannot recognise a Gmail user without that email.
+
+> **With the default setting, users can open the Sheet directly.** They can see everything in it, and editors can change most of it without going through the app. Editors can also change the attached script. Only give edit access to people you trust, and don't store data that some users must not see. `setupDatabase` locks the `users` and `roles` tabs so other editors can't give themselves a different role.
+
+### Add a user
+
+There is no form for this yet, so add them in the Sheet:
+
+1. In the `users` tab, fill in `email`, `role_id` and `active` (`TRUE`) on a new row. Copy the `role_id` from the `id` column of the `roles` tab.
+2. Run `setupDatabase` again. It fills in the row's `id` and dates.
+3. With the default setting, share the Sheet with them: **Viewer** if they only read data, **Editor** if they need to save it.
+
+### Limit a page to a role
+
+Add `roles` to its line in `src/config/routes.js`:
+
+```js
+'users': { roles: ['admin'], action: (request) => UsersController.index(request) },
+```
+
+Controllers receive the signed-in person as `request.user`, including `request.user.role`.
 
 ## Daily workflow
 
@@ -190,30 +237,69 @@ If several people are developing at once, give each person their own Sheet and s
 | `clasp list-deployments` | List deployments and their IDs |
 | `clasp open-web-app <deploymentId>` | Open a deployed web app |
 
+## Models
+
+A model is one file in `src/models/` and one tab in the Sheet. This is the `User` model:
+
+```js
+const User = defineModel_('User', {
+  columns: {
+    email: { type: 'string', required: true, unique: true },
+    name: { type: 'string' },
+    active: { type: 'boolean', default: true },
+  },
+  belongsTo: ['Role'],   // adds a required role_id column
+});
+```
+
+Column types are `string`, `number`, `boolean` and `datetime`. After you add or change a model, push the code and run `setupDatabase`.
+
+| Call | Result |
+|---|---|
+| `User.all()` | Every record |
+| `User.find(id)` | One record, or `null` |
+| `User.where({ active: true })` | Records that match every value |
+| `User.create({ email, role_id })` | Checks and saves a new record |
+| `User.update(id, { name })` | Checks and changes only those columns |
+| `User.delete(id)` | Removes the row, unless another record still points to it |
+
+If a value is invalid, `create` and `update` save nothing and throw a `ValidationError`. Its `errors` property lists the problem for each column.
+
+The two built-in models:
+
+```mermaid
+erDiagram
+    ROLE ||--o{ USER : has
+    ROLE {
+        string id PK
+        string name
+        datetime created_at
+        datetime updated_at
+    }
+    USER {
+        string id PK
+        string email
+        string name
+        boolean active
+        string role_id FK
+        datetime created_at
+        datetime updated_at
+    }
+```
+
 ## Release a new version
 
 Users open a URL ending in `/exec`, which stays on a fixed version until you release again.
 
-**First release:** decide who can use the app in the `webapp` section of `src/appsscript.json`. Change it there, not in the online editor, because `clasp push` replaces the online settings.
-
-| Setting | Value | Meaning |
-|---|---|---|
-| `access` | `MYSELF` (template default) | Only you |
-| | `DOMAIN` | Anyone in your Google Workspace organisation |
-| | `ANYONE` | Anyone signed in to a Google account |
-| | `ANYONE_ANONYMOUS` | Anyone, without signing in |
-| `executeAs` | `USER_DEPLOYING` (template default) | Runs as you. Users don't need access to the Sheet, so the app must check what each user is allowed to do. |
-| | `USER_ACCESSING` | Runs as each user, so every user needs access to the Sheet. |
-
-> User access checks are not built yet. Keep `access` as `MYSELF` until your app has them.
-
-Then push and create the deployment:
+**First release:** check [who can sign in](#choose-who-can-sign-in). Change those settings in `src/appsscript.json`, not in the online editor, because `clasp push` replaces the online settings. Then push and create the deployment:
 
 ```bash
 clasp push
 clasp create-deployment --description "First release"
 clasp open-web-app <deploymentId>
 ```
+
+With `requireUser: false` and `USER_DEPLOYING`, everyone allowed by `access` can see what the app shows. Only use that combination for data they may all see.
 
 **Later releases:** update the same deployment so the URL stays the same.
 
@@ -232,17 +318,24 @@ Creating a new deployment instead gives you a new URL.
 ├── src/                        # The only folder uploaded to Apps Script
 │   ├── appsscript.json         # Manifest: time zone and web app access
 │   ├── main.js                 # Entry point: doGet
+│   ├── setup.js                # setupDatabase: creates tabs, roles and the first admin
 │   ├── config/
-│   │   ├── app.js              # App name and settings
+│   │   ├── app.js              # App name and whether users must be listed
 │   │   └── routes.js           # Maps each page to a controller action
 │   ├── core/                   # Shared framework code; apps rarely change this
-│   │   ├── router.js           # Finds the action, handles errors, builds links
+│   │   ├── auth.js             # Finds the signed-in user and their role
+│   │   ├── database.js         # Reads and writes the Sheet
+│   │   ├── model.js            # defineModel_ and validation
+│   │   ├── router.js           # Checks access, finds the action, handles errors
+│   │   ├── util.js             # Small shared helpers
 │   │   └── view.js             # Renders a view inside the layout
+│   ├── models/                 # One file per model, one Sheet tab per model
 │   ├── controllers/            # One file per resource
 │   └── views/
 │       ├── layouts/            # Page shell shared by every page
-│       ├── errors/             # "Not found" and "something went wrong" pages
-│       └── home/               # One folder per resource
+│       ├── errors/             # "Not found", "no access" and other error pages
+│       ├── home/
+│       └── users/              # One folder per resource
 ├── .clasp.json.example         # Copy to .clasp.json and add your IDs
 ├── .gitignore
 └── README.md
@@ -251,7 +344,6 @@ Creating a new deployment instead gives you a new URL.
 _Planned:_
 
 ```text
-src/models/                     # One file per model, one Sheet tab per model
 src/views/theme/                # Colours, type and shared components
 docs/prd/                       # Product requirements, one file per feature
 docs/erd.md                     # Generated diagram; do not edit by hand
@@ -263,59 +355,24 @@ Write the PRD in `docs/prd/` before building a feature. It gives both developers
 
 ## Conventions
 
-_Planned._ These are the rules the framework will follow.
-
-- **One model, one tab.** A `Product` model is stored in a `products` tab.
-- **Models define the schema.** A setup function creates missing tabs and headers from the model files. Don't add or rename columns in the Sheet by hand.
+- **One model, one tab.** The `User` model is stored in the `users` tab.
+- **Models define the schema.** `setupDatabase` creates missing tabs and headers. Don't rename columns in the Sheet by hand.
 - **Every row has an `id`, `created_at` and `updated_at`.** Records are found by `id`, never by row number, because sorting or deleting rows changes the numbers.
-- **Relationships use `<model>_id` columns**, such as `category_id`.
+- **Relationships use `<model>_id` columns**, such as `role_id`.
 - **Only models touch the Sheet.** Controllers call models, and views only display what they are given.
-- **Reads and writes are done in batches**, because calling the Sheet cell by cell is slow.
-- **Writes use a lock**, so two people saving at once don't overwrite each other.
-
-A model could look like this (draft syntax):
-
-```js
-const Product = defineModel('Product', {
-  columns: {
-    name: { type: 'string', required: true },
-    price: { type: 'number' },
-  },
-  belongsTo: ['Category'],
-});
-```
-
-That one definition would drive the Sheet tab, validation and this diagram:
-
-```mermaid
-erDiagram
-    CATEGORY ||--o{ PRODUCT : has
-    CATEGORY {
-        string id PK
-        string name
-        datetime created_at
-        datetime updated_at
-    }
-    PRODUCT {
-        string id PK
-        string category_id FK
-        string name
-        number price
-        datetime created_at
-        datetime updated_at
-    }
-```
+- **Writes use a lock**, so two people saving at once don't overwrite each other's rows.
+- **Helper functions end in an underscore**, so browsers can't call them.
 
 ## Roadmap
 
 - [x] Setup guide
 - [x] `.clasp.json.example` and `.gitignore`
 - [x] Project skeleton: manifest, page routing, controller, layout and error pages
-- [ ] Models: base model, Sheet setup, and create, read, update and delete
+- [x] Models: Sheet setup, validation, and create, read, update and delete
+- [x] User access: Google sign-in, users and roles
 - [ ] Forms: send data from a page to a controller
+- [ ] Manage users from the app
 - [ ] First theme
-- [ ] Example resource that uses every layer
-- [ ] User access: who can sign in and what each person can do
 - [ ] Script that generates the Mermaid ER diagram from the models
 - [ ] `AGENTS.md` and a PRD template
 
@@ -326,6 +383,9 @@ erDiagram
 | "User has not enabled the Apps Script API" | Turn it on in [user settings](https://script.google.com/home/usersettings), wait a few minutes and try again. |
 | clasp warns about the default OAuth client, or login stops working | Log in again with [your own OAuth client](#3-create-your-own-oauth-client). |
 | Google blocks the login | Your Workspace admin may restrict third-party apps. Use an **Internal** OAuth client or ask them to allow it. |
+| "You don't have access" | Check that the email is in the `users` tab once only, with `active` set to `TRUE` and a valid `role_id`. With the default setting, also share the Sheet with that person. |
+| "Setup needed" | Run `setupDatabase` in the script editor. |
+| `defineModel_ is not defined` | Files loaded in the wrong order. Run `clasp push` again; it uploads `core/` before `models/`. |
 | `clasp push` uploads nothing | Check that `rootDir` in `.clasp.json` is `src`, then run `clasp show-file-status`. |
 | Changes appear at `/dev` but not `/exec` | `/exec` only changes when you [release](#release-a-new-version). |
 | `clasp push` went to the wrong script | Check `scriptId` in `.clasp.json`. Restore the other script by pushing its own code from Git. |

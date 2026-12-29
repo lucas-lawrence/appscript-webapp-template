@@ -1,3 +1,9 @@
 <h1>Your app is running</h1>
+<? if (user) { ?>
+<p>Signed in as <?= user.name || user.email ?> (<?= user.role ?>).</p>
+<? } ?>
+<? if (user && user.role === 'admin') { ?>
+<p><a href="<?= urlFor_('users') ?>">View users</a></p>
+<? } ?>
 <p>This page is <code>src/views/home/index.html</code>, shown by <code>HomeController.index</code>.</p>
 <p>To add a page, create a controller action and a view, then add a line to <code>src/config/routes.js</code>.</p>
