@@ -36,11 +36,15 @@ const UsersController = {
     const back = { label: 'Back to users', url: urlFor_('users') };
     if (id) {
       const user = User.update(id, attributes);
+      // Turning someone off and on again then signs them out everywhere.
+      if (!user.active && usesEmailCode_()) endSignIns_(user.id);
       return { message: 'Changes saved.', links: [back, view(user)] };
     }
     const user = User.create(attributes);
     return {
-      message: `User added. If this app runs as each visitor, which is the default, also share the Sheet with ${email}.`,
+      message: usesEmailCode_()
+        ? `User added. No email has been sent. Give them the link to this app. When they enter ${email} there, they get a code to sign in.`
+        : `User added. If this app runs as each visitor, also share the Sheet with ${email}.`,
       links: [back, view(user), { label: 'Add another', url: urlFor_('users/new') }],
     };
   },

@@ -6,7 +6,8 @@ A starting point for building small web apps, for personal projects or teams, on
 
 **What you get**
 
-- Google sign-in, with users and roles stored in the Sheet
+- Sign-in with a code sent by email, so the Sheet stays private, with users and roles stored in the Sheet
+- Several accounts for one person, switched from the avatar menu
 - Models with validation, and one command to create a model with its pages
 - Forms, a calendar, and tables with search, filters and sorting
 - Themes with light and dark mode that also work on phones
@@ -152,9 +153,9 @@ The first push asks whether to overwrite the manifest (`appsscript.json`). Answe
 ### 6. Set up the Sheet
 
 1. Reload the script editor if it was already open, because it doesn't show newly pushed files by itself. Then open `setup.gs`, select `setupDatabase` and click **Run**.
-2. Approve the permissions Google asks for. If Google warns that the app is not verified, that is expected for your own script.
+2. Approve the permissions Google asks for. One of them is to send email as you, which the app uses only for sign-in codes. If Google warns that the app is not verified, that is expected for your own script.
 3. Check the Sheet. It now has a `roles` tab and a `users` tab, with you as the first admin.
-4. In the script editor, choose **Deploy → Test deployments** and open the web app URL. You should see "Your app is running". Click the circle at the top right to see your email address and role.
+4. In the script editor, choose **Deploy → Test deployments** and open the web app URL. You should see "Your app is running". Click the circle at the top right to see your email address and role. This link only works for people who can edit the script. Everyone else needs a [release](docs/guides/releasing.md).
 
 For a dashboard that needs no user list, set `requireUser: false` in `src/config/app.js` before you run `setupDatabase`. The two tabs are then not created.
 
@@ -263,8 +264,10 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 | "User has not enabled the Apps Script API" | Turn it on in [user settings](https://script.google.com/home/usersettings), wait a few minutes and try again. |
 | clasp warns about the default OAuth client, or login stops working | Log in again with [your own OAuth client](#3-create-your-own-oauth-client). |
 | Google blocks the login | Your Workspace admin may restrict third-party apps. Use an **Internal** OAuth client or ask them to allow it. |
-| "You don't have access" | Check that the email is in the `users` tab once only, with `active` set to `TRUE` and a valid `role_id`. With the default setting, also share the Sheet with that person. |
-| "Your Google account can't change this data" | The Sheet is not shared with that person as an editor, or the tab is protected. See [Add a user](docs/guides/users-and-access.md#add-a-user). |
+| "You don't have access" | Check that the email is in the `users` tab once only, with `active` set to `TRUE` and a valid `role_id`. |
+| The sign-in code doesn't arrive | Check spam, and that the address in the `users` tab is right and active. The app shows the same message for unknown addresses. See **Executions** in the script editor for errors. |
+| The app asks for permission to send email | Run `setupDatabase` in the script editor as the owner and approve it. |
+| "Your Google account can't change this data" | The app isn't running as the Sheet's owner. Check `executeAs` in [Settings](docs/guides/users-and-access.md#settings), then release the app again from the owner's account. |
 | "Setup needed" | Run `setupDatabase` in the script editor. |
 | `defineModel_ is not defined` | Files loaded in the wrong order. Run `clasp push` again; it uploads `core/` before `models/`. |
 | `clasp push` uploads nothing | Check that `rootDir` in `.clasp.json` is `src`, then run `clasp show-file-status`. |

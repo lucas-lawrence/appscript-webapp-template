@@ -11,6 +11,7 @@
  */
 const ROUTES = {
   'home': (request) => HomeController.index(request),
+  'sign-in': (request) => SignInController.index(request),
   'users': { roles: ['admin'], action: (request) => UsersController.index(request) },
   'users/show': { roles: ['admin'], action: (request) => UsersController.show(request) },
   'users/new': { roles: ['admin'], action: (request) => UsersController.add(request) },
@@ -22,8 +23,15 @@ const ROUTES = {
  * Actions that save data. A form uses one with <form data-form="users/save">.
  * They are kept apart from pages so that opening a link can never change data.
  * Repeat the `roles` here. Limiting only the page would not protect the form.
+ *
+ * `signedOut: true` lets anyone who can open the app use a form without signing
+ * in. Only the sign-in forms need it.
  */
 const FORMS = {
+  'sign-in/send': { signedOut: true, action: (request) => SignInController.send(request) },
+  'sign-in/check': { signedOut: true, action: (request) => SignInController.check(request) },
+  'sign-in/switch': { signedOut: true, action: (request) => SignInController.switchTo(request) },
+  'sign-in/out': { signedOut: true, action: (request) => SignInController.signOut(request) },
   'users/save': { roles: ['admin'], action: (request) => UsersController.save(request) },
 };
 
