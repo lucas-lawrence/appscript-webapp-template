@@ -271,26 +271,10 @@ After you add or change a model, push the code and run `setupDatabase`.
 
 If a value is invalid, `create` and `update` save nothing and throw a `ValidationError`. Its `errors` property lists the problem for each column.
 
-The two built-in models:
+The [database diagram](docs/erd.md) shows every model and how they connect. After you change a model, update it with [Node.js](https://nodejs.org):
 
-```mermaid
-erDiagram
-    ROLE ||--o{ USER : has
-    ROLE {
-        string id PK
-        string name
-        datetime created_at
-        datetime updated_at
-    }
-    USER {
-        string id PK
-        string email
-        string name
-        boolean active
-        string role_id FK
-        datetime created_at
-        datetime updated_at
-    }
+```bash
+node scripts/generate-erd.js
 ```
 
 ## Themes
@@ -327,6 +311,29 @@ Print fields with `field_()` so every form looks and behaves the same:
 | `wide` | Uses the full width of the form |
 
 In the calendar, click `December 2026` to choose a month, then `2026` to choose a year. Today has a ring around it. Dropdowns and the calendar also work with the keyboard.
+
+### Show a record
+
+`details_()` shows one record of any model, with a readable label and value for each column:
+
+```html
+<?!= details_(recordRows_(Task, task)) ?>
+```
+
+Dates are written as `29 Dec 2026`, and a column such as `role_id` shows the role's name. If that model has its own page, named like `roles/show`, the name links to it. For the whole pattern, see `show` in `src/controllers/users_controller.js` and `src/views/users/show.html`.
+
+To leave columns out, pass your own rows: `details_([{ label: 'Title', value: task.title }])`.
+
+### Make table rows clickable
+
+Add `clickable` to the row and `row-link` to its main link. The whole row then opens that link, and it still works with a keyboard. Other links and buttons in the row keep their own action.
+
+```html
+<tr class="clickable">
+  <td><a class="row-link" href="<?= urlFor_('tasks/show', { id: task.id }) ?>"><?= task.title ?></a></td>
+  <td><?= task.status ?></td>
+</tr>
+```
 
 ### Save a form
 
@@ -409,14 +416,17 @@ Creating a new deployment instead gives you a new URL.
 │   ├── controllers/            # One file per resource
 │   └── views/
 │       ├── layouts/            # Page shell and shared styles
-│       ├── components/         # Form field, dropdown, calendar and saving
+│       ├── components/         # Form field, dropdown, calendar, saving and details
 │       ├── themes/             # One file per theme
 │       ├── errors/             # "Not found", "no access" and other error pages
 │       ├── home/               # One folder per resource
 │       ├── styleguide/
 │       └── users/
 ├── docs/
+│   ├── erd.md                  # Database diagram, made by the script below
 │   └── themes/                 # Theme gallery and screenshots
+├── scripts/
+│   └── generate-erd.js         # Draws docs/erd.md from src/models
 ├── .clasp.json.example         # Copy to .clasp.json and add your IDs
 ├── .gitignore
 ├── CONTRIBUTING.md             # How to add a theme or change the code
@@ -428,8 +438,6 @@ _Planned:_
 
 ```text
 docs/prd/                       # Product requirements, one file per feature
-docs/erd.md                     # Generated diagram; do not edit by hand
-scripts/generate-erd.js         # Builds docs/erd.md from src/models
 AGENTS.md                       # Project rules for AI coding agents
 ```
 
@@ -456,7 +464,7 @@ Write the PRD in `docs/prd/` before building a feature. It gives both developers
 - [x] Form fields and calendar
 - [x] Forms: send data from a page to a controller
 - [x] Manage users from the app
-- [ ] Script that generates the Mermaid ER diagram from the models
+- [x] Script that generates the Mermaid ER diagram from the models
 - [ ] `AGENTS.md` and a PRD template
 
 ## Troubleshooting

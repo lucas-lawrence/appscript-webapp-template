@@ -66,3 +66,53 @@ function field_(options) {
   }
   return renderTemplate_('components/field', { ...settings, id: `field-${settings.name}` });
 }
+
+/**
+ * Shows labels and values as HTML. Print it with <?!= ?>.
+ *
+ *   details_(recordRows_(User, user))                   every column of a record
+ *   details_([{ label: 'Total', value: '12', url }])    your own rows; url is optional
+ */
+function details_(rows) {
+  return renderTemplate_('components/details', { rows });
+}
+
+/**
+ * Turns any record into rows for details_. A column that points to another
+ * model shows that record's name, linked if it has a page such as 'roles/show'.
+ */
+function recordRows_(model, record) {
+  const { id, ...others } = model.columns;
+  return Object.entries({ ...others, id }).map(([column, { type, references }]) => {
+    if (!references) return { label: columnLabel_(column), value: display_(type, record[column]) };
+
+    const label = columnLabel_(column.replace(/_id$/, ''));
+    if (!record[column]) return { label, value: '' };
+    const parent = MODELS_[references].find(record[column]);
+    if (!parent) return { label, value: 'Not found' };
+
+    const page = `${MODELS_[references].table}/show`;
+    const canOpen = hasOwn_(ROUTES, page) && canOpen_(ROUTES[page], currentRequest_.user);
+    return {
+      label,
+      value: parent.name || parent.title || parent.id,
+      url: canOpen ? urlFor_(page, { id: parent.id }) : '',
+    };
+  });
+}
+
+/** Converts a column's value to text for people: '29 Dec 2026', 'Yes'. */
+function display_(type, value) {
+  if (value === null || value === undefined || value === '') return '';
+  if (type === 'boolean') return value ? 'Yes' : 'No';
+  if (type === 'date') return Utilities.formatDate(new Date(`${value}T00:00:00Z`), 'UTC', 'd MMM yyyy');
+  if (type === 'datetime') return Utilities.formatDate(value, Session.getScriptTimeZone(), 'd MMM yyyy, HH:mm');
+  return String(value);
+}
+
+/** 'created_at' -> 'Created at' */
+function columnLabel_(column) {
+  if (column === 'id') return 'ID';
+  const text = column.replace(/_/g, ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

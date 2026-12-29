@@ -75,6 +75,13 @@
         showCurrent();
       })();
 
+      /* A click anywhere in a clickable row opens the row's main link. */
+      document.querySelectorAll('tr.clickable').forEach((row) => row.addEventListener('click', (event) => {
+        if (event.target.closest('a, button') || String(window.getSelection())) return;
+        const { ctrlKey, metaKey, shiftKey } = event;
+        row.querySelector('.row-link').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey }));
+      }));
+
       /* Close the account menu on an outside click or Escape. */
       (function () {
         const account = document.querySelector('.account');

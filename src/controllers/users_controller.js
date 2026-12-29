@@ -6,6 +6,12 @@ const UsersController = {
     return render_('users/index', { title: 'Users', users, canEdit: User.canWrite() });
   },
 
+  show(request) {
+    const user = User.find(request.params.id);
+    if (!user) return render_('errors/not_found', { title: 'Page not found' });
+    return render_('users/show', { title: user.name || user.email, user, canEdit: User.canWrite() });
+  },
+
   add(request) {
     return showUserForm_({ active: true });
   },
@@ -27,15 +33,16 @@ const UsersController = {
     }
 
     const attributes = { email, name, role_id, active };
+    const view = (user) => ({ label: 'View user', url: urlFor_('users/show', { id: user.id }) });
     const back = { label: 'Back to users', url: urlFor_('users') };
     if (id) {
-      User.update(id, attributes);
-      return { message: 'Changes saved.', links: [back] };
+      const user = User.update(id, attributes);
+      return { message: 'Changes saved.', links: [back, view(user)] };
     }
-    User.create(attributes);
+    const user = User.create(attributes);
     return {
       message: `User added. If this app runs as each visitor, which is the default, also share the Sheet with ${email}.`,
-      links: [back, { label: 'Add another', url: urlFor_('users/new') }],
+      links: [back, view(user), { label: 'Add another', url: urlFor_('users/new') }],
     };
   },
 };

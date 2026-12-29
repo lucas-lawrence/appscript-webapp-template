@@ -12,6 +12,7 @@
 const ROUTES = {
   'home': (request) => HomeController.index(request),
   'users': { roles: ['admin'], action: (request) => UsersController.index(request) },
+  'users/show': { roles: ['admin'], action: (request) => UsersController.show(request) },
   'users/new': { roles: ['admin'], action: (request) => UsersController.add(request) },
   'users/edit': { roles: ['admin'], action: (request) => UsersController.edit(request) },
   'styleguide': (request) => StyleguideController.index(request),
