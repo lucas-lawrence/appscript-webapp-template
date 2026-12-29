@@ -74,8 +74,8 @@
   ?>
   <div class="data-table" data-table>
     <?!= tableTools_({
-      search: 'Search tasks',
-      filter: { label: 'Status', options: [{ value: 'open', label: 'Open' }, { value: 'done', label: 'Done' }] },
+      search: 'Search and filter tasks',
+      views: [{ value: 'open', label: 'Open' }, { value: 'done', label: 'Done' }],
       columns: true,
     }) ?>
     <div class="table-card">
@@ -84,15 +84,15 @@
           <tr>
             <th class="check-cell"><input class="checkbox" type="checkbox" aria-label="Select all"></th>
             <th data-sort>Task</th>
-            <th data-sort data-optional>Owner</th>
+            <th data-sort data-filterable data-optional>Owner</th>
             <th data-sort data-optional>Due</th>
-            <th data-sort data-optional>Status</th>
+            <th data-sort data-filterable data-optional>Status</th>
             <th class="number" data-sort data-optional>Hours</th>
           </tr>
         </thead>
         <tbody>
           <? tasks.forEach((task) => { ?>
-          <tr class="clickable <?= task.done ? 'faded' : '' ?>" data-filter="<?= task.done ? 'done' : 'open' ?>">
+          <tr class="clickable <?= task.done ? 'faded' : '' ?>" data-view="<?= task.done ? 'done' : 'open' ?>">
             <td class="check-cell"><input class="checkbox" type="checkbox" aria-label="Select <?= task.title ?>"></td>
             <td><a class="row-link" href="<?= urlFor_('styleguide') ?>"><?= task.title ?></a></td>
             <td><?= task.owner ?></td>

@@ -73,14 +73,15 @@ function field_(options) {
  *
  *   tableTools_({
  *     search: 'Search tasks',
- *     filter: { label: 'Status', options: [{ value: 'open', label: 'Open' }] },
- *     columns: true,    // lets people hide columns marked data-optional
+ *     views: [{ value: 'open', label: 'Open' }],    // a dropdown that starts on "All"
+ *     columns: true,                                // lets people hide columns marked data-optional
  *   })
  *
- * The filter shows rows whose data-filter equals the chosen value.
+ * A view shows the rows whose data-view equals its value. Headings marked
+ * data-filterable can be filtered from the search box.
  */
-function tableTools_({ search = 'Search', filter = null, columns = false } = {}) {
-  return renderTemplate_('components/table_tools', { search, filter, columns });
+function tableTools_({ search = 'Search', views = [], columns = false } = {}) {
+  return renderTemplate_('components/table_tools', { search, views, columns });
 }
 
 /**

@@ -1,6 +1,6 @@
 <!--
-  Makes tables interactive: clickable rows, and inside [data-table] also search,
-  filter, sorting, a column picker and "select all". It works on the rows already
+  Makes tables interactive: clickable rows, and inside [data-table] also views,
+  search, filters, sorting, a column picker and "select all". It works on the rows already
   on the page, which suits hundreds of rows rather than thousands.
 -->
 <script>
@@ -13,6 +13,7 @@
 
   (function () {
     const SORT_ICON = <?!= JSON.stringify(icon_('chevronDown')) ?>;
+    const SEARCH_ICON = <?!= JSON.stringify(icon_('search')) ?>;
     const make = (tag, properties) => Object.assign(document.createElement(tag), properties);
 
     function setUp(root) {
@@ -21,28 +22,44 @@
       const rows = Array.from(body.rows);
       const headers = Array.from(table.tHead.rows[0].cells);
       const search = root.querySelector('[data-table-search]');
-      const filter = root.querySelector('[data-table-filter]');
+      const view = root.querySelector('[data-table-view]');
       const count = root.querySelector('[data-table-count]');
       const columns = root.querySelector('[data-table-columns]');
       const selectAll = table.tHead.querySelector('.checkbox');
       const rowBoxes = () => rows.filter((row) => !row.hidden).map((row) => row.querySelector('.checkbox')).filter(Boolean);
 
-      const empty = make('p', { className: 'table-empty', textContent: 'Nothing matches. Try another search or filter.', hidden: true });
+      const empty = make('div', { className: 'table-empty', hidden: true, innerHTML: SEARCH_ICON });
+      const clearButton = make('button', { type: 'button', className: 'button primary', textContent: 'Clear search and filters' });
+      empty.append(make('strong', { textContent: 'Nothing found' }), make('span', { textContent: 'Try changing the search or filters.' }), clearButton);
       table.after(empty);
 
-      /* Shows rows that contain every word and match the filter. */
+      const filterable = headers.filter((header) => header.matches('[data-filterable]'));
+      const filters = search && filterable.length ? setUpTableFilters({
+        tools: root.querySelector('.table-tools'),
+        search,
+        rows,
+        columns: filterable.map((header) => ({
+          name: header.textContent.trim(),
+          valueIn: (row) => row.cells[headers.indexOf(header)].textContent.trim(),
+        })),
+        onChange: () => showMatches(),
+      }) : null;
+
+      /* Shows rows that are in the view, contain every word and match every filter. */
       function showMatches() {
         const words = search ? search.value.toLowerCase().split(/\s+/).filter(Boolean) : [];
-        const wanted = filter ? filter.value : '';
+        const wanted = view ? view.value : '';
         rows.forEach((row) => {
           const text = row.textContent.toLowerCase();
-          row.hidden = Boolean(wanted && row.dataset.filter !== wanted) || !words.every((word) => text.includes(word));
+          row.hidden = Boolean(wanted && row.dataset.view !== wanted)
+            || !words.every((word) => text.includes(word))
+            || Boolean(filters && !filters.matches(row));
           /* Never leave a row selected where nobody can see it. */
           const box = row.querySelector('.checkbox');
           if (row.hidden && box) box.checked = false;
         });
         const shown = rows.filter((row) => !row.hidden).length;
-        if (count) count.textContent = words.length || wanted ? `${shown} of ${rows.length}` : '';
+        if (count) count.textContent = words.length || wanted || (filters && filters.isOn()) ? `${shown} of ${rows.length}` : '';
         empty.hidden = shown > 0 || !rows.length;
         showSelection();
       }
@@ -104,8 +121,23 @@
         });
         body.addEventListener('change', showSelection);
       }
-      if (search) search.addEventListener('input', showMatches);
-      if (filter) filter.addEventListener('change', showMatches);
+      if (search) {
+        search.addEventListener('input', showMatches);
+        search.closest('.table-search').addEventListener('click', (event) => {
+          if (!event.target.closest('button, input')) search.focus();
+        });
+      }
+      if (view) view.addEventListener('change', showMatches);
+      clearButton.addEventListener('click', () => {
+        if (filters) filters.clear();
+        if (search) search.value = '';
+        if (view) {
+          view.value = '';
+          view.dispatchEvent(new Event('change', { bubbles: true })); /* Updates the dropdown's text. */
+        }
+        showMatches();
+        table.tHead.querySelector('button, input')?.focus();
+      });
       /* Browsers can bring back an earlier search when someone returns to a page. */
       window.addEventListener('pageshow', showMatches);
     }

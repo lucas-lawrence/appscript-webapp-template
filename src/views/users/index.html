@@ -10,17 +10,17 @@
 <? } ?>
 <div class="data-table" data-table>
   <?!= tableTools_({
-    search: 'Search users',
-    filter: { label: 'Status', options: [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }] },
+    search: 'Search and filter users',
+    views: [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }],
   }) ?>
   <div class="table-card">
     <table>
       <thead>
-        <tr><th data-sort>Email</th><th data-sort>Name</th><th data-sort>Role</th><th data-sort>Status</th><? if (canEdit) { ?><th><span class="visually-hidden">Actions</span></th><? } ?></tr>
+        <tr><th data-sort>Email</th><th data-sort>Name</th><th data-sort data-filterable>Role</th><th data-sort data-filterable>Status</th><? if (canEdit) { ?><th><span class="visually-hidden">Actions</span></th><? } ?></tr>
       </thead>
       <tbody>
         <? users.forEach((user) => { ?>
-        <tr class="clickable <?= user.active ? '' : 'faded' ?>" data-filter="<?= user.active ? 'active' : 'inactive' ?>">
+        <tr class="clickable <?= user.active ? '' : 'faded' ?>" data-view="<?= user.active ? 'active' : 'inactive' ?>">
           <td><a class="row-link" href="<?= urlFor_('users/show', { id: user.id }) ?>"><?= user.email || 'No email' ?></a></td>
           <td><?= user.name || '' ?></td>
           <td><?= user.role ?></td>

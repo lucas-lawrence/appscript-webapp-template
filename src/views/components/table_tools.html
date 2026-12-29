@@ -1,20 +1,20 @@
-<!-- Search, filter and column picker above a table. Print it with tableTools_() from src/core/view.js. -->
+<!-- Views, search and column picker above a table. Print it with tableTools_() from src/core/view.js. -->
 <div class="table-tools">
-  <? if (filter) { ?>
+  <? if (views.length) { ?>
   <div class="select">
-    <select class="control" data-table-filter aria-label="<?= filter.label ?>">
+    <select class="control" data-table-view aria-label="View">
       <option value="">All</option>
-      <? filter.options.forEach((option) => { ?>
-      <option value="<?= option.value ?>"><?= option.label ?></option>
+      <? views.forEach((view) => { ?>
+      <option value="<?= view.value ?>"><?= view.label ?></option>
       <? }); ?>
     </select>
     <?!= icon_('chevronDown') ?>
   </div>
   <? } ?>
-  <label class="table-search">
+  <div class="table-search">
     <?!= icon_('search') ?>
     <input type="search" data-table-search placeholder="<?= search ?>" aria-label="<?= search ?>" autocomplete="off">
-  </label>
+  </div>
   <span class="table-count" data-table-count role="status"></span>
   <? if (columns) { ?>
   <details class="popup" data-popup>
