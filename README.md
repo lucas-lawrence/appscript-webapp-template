@@ -324,16 +324,46 @@ Dates are written as `29 Dec 2026`, and a column such as `role_id` shows the rol
 
 To leave columns out, pass your own rows: `details_([{ label: 'Title', value: task.title }])`.
 
-### Make table rows clickable
+### Show a table
 
-Add `clickable` to the row and `row-link` to its main link. The whole row then opens that link, and it still works with a keyboard. Other links and buttons in the row keep their own action.
+This table has a search pill, a status filter, sorting and clickable rows:
 
 ```html
-<tr class="clickable">
-  <td><a class="row-link" href="<?= urlFor_('tasks/show', { id: task.id }) ?>"><?= task.title ?></a></td>
-  <td><?= task.status ?></td>
-</tr>
+<div class="data-table" data-table>
+  <?!= tableTools_({
+    search: 'Search tasks',
+    filter: { label: 'Status', options: [{ value: 'open', label: 'Open' }, { value: 'done', label: 'Done' }] },
+  }) ?>
+  <div class="table-card">
+    <table>
+      <thead><tr><th data-sort>Task</th><th data-sort>Due</th></tr></thead>
+      <tbody>
+        <? tasks.forEach((task) => { ?>
+        <tr class="clickable" data-filter="<?= task.status ?>">
+          <td><a class="row-link" href="<?= urlFor_('tasks/show', { id: task.id }) ?>"><?= task.title ?></a></td>
+          <td data-value="<?= task.due ?>"><?= display_('date', task.due) ?></td>
+        </tr>
+        <? }); ?>
+      </tbody>
+    </table>
+  </div>
+</div>
 ```
+
+Use only the parts you need:
+
+| Part | How to add it |
+|---|---|
+| Search | `tableTools_({ search: 'Search tasks' })` |
+| Filter | Add `filter` to `tableTools_`, and `data-filter` with the matching value to each row |
+| Sorting | `data-sort` on the heading. Add `data-value` to a cell to sort by something other than its text, such as a date. |
+| Column picker | `columns: true` in `tableTools_`, and `data-optional` on each heading people may hide. Their choice is not remembered. |
+| Clickable rows | `clickable` on the row and `row-link` on its main link. Other links and buttons keep their own action. |
+| Faded rows | `faded` on rows that need less attention, such as finished tasks |
+| Status dots | `badge dot` for a filled dot, `badge dot-open` for a hollow one |
+| Checkboxes | `<input class="checkbox" type="checkbox">` in a `check-cell` cell. One in the heading row selects every row shown. What happens to selected rows is up to your app. |
+
+The style guide page shows all of them together. Search, filter and sorting work on the rows already on the page. That suits hundreds of rows; for thousands, filter in the controller and send fewer rows.
 
 ### Save a form
 
@@ -416,7 +446,7 @@ Creating a new deployment instead gives you a new URL.
 │   ├── controllers/            # One file per resource
 │   └── views/
 │       ├── layouts/            # Page shell and shared styles
-│       ├── components/         # Form field, dropdown, calendar, saving and details
+│       ├── components/         # Form fields, calendar, saving, tables and details
 │       ├── themes/             # One file per theme
 │       ├── errors/             # "Not found", "no access" and other error pages
 │       ├── home/               # One folder per resource

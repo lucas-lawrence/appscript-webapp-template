@@ -29,7 +29,7 @@
           <button type="button" data-set-mode="dark" aria-label="Dark mode" title="Dark mode"><?!= icon_('moon') ?></button>
         </div>
         <? if (user) { ?>
-        <details class="account">
+        <details class="account" data-popup>
           <summary class="avatar" aria-label="Your account"><?= initial_(user) ?></summary>
           <div class="account-details">
             <? if (user.name) { ?><strong><?= user.name ?></strong><? } ?>
@@ -54,6 +54,7 @@
     <?!= renderTemplate_('components/select') ?>
     <?!= renderTemplate_('components/date_picker') ?>
     <?!= renderTemplate_('components/form') ?>
+    <?!= renderTemplate_('components/table') ?>
     <script>
       /* Light and dark switch. */
       (function () {
@@ -75,24 +76,18 @@
         showCurrent();
       })();
 
-      /* A click anywhere in a clickable row opens the row's main link. */
-      document.querySelectorAll('tr.clickable').forEach((row) => row.addEventListener('click', (event) => {
-        if (event.target.closest('a, button') || String(window.getSelection())) return;
-        const { ctrlKey, metaKey, shiftKey } = event;
-        row.querySelector('.row-link').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey }));
-      }));
-
-      /* Close the account menu on an outside click or Escape. */
+      /* Close open popups, such as the account menu, on an outside click or Escape. */
       (function () {
-        const account = document.querySelector('.account');
-        if (!account) return;
+        const openPopups = () => Array.from(document.querySelectorAll('details[data-popup][open]'));
         document.addEventListener('click', (event) => {
-          if (!account.contains(event.target)) account.open = false;
+          openPopups().forEach((popup) => { popup.open = popup.contains(event.target); });
         });
         document.addEventListener('keydown', (event) => {
-          if (event.key !== 'Escape' || !account.open) return;
-          account.open = false;
-          account.querySelector('summary').focus();
+          if (event.key !== 'Escape') return;
+          openPopups().forEach((popup) => {
+            popup.open = false;
+            popup.querySelector('summary').focus();
+          });
         });
       })();
     </script>

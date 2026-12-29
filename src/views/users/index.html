@@ -8,21 +8,27 @@
 <? if (!canEdit) { ?>
 <p class="message">You can see users but not change them. Ask the owner of the Sheet to let you edit the protected <code>users</code> tab.</p>
 <? } ?>
-<div class="table-card">
-  <table>
-    <thead>
-      <tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><? if (canEdit) { ?><th><span class="visually-hidden">Actions</span></th><? } ?></tr>
-    </thead>
-    <tbody>
-      <? users.forEach((user) => { ?>
-      <tr class="clickable">
-        <td><a class="row-link" href="<?= urlFor_('users/show', { id: user.id }) ?>"><?= user.email || 'No email' ?></a></td>
-        <td><?= user.name || '' ?></td>
-        <td><?= user.role ?></td>
-        <td><? if (user.active) { ?><span class="badge success">Active</span><? } else { ?><span class="badge">Inactive</span><? } ?></td>
-        <? if (canEdit) { ?><td class="number"><a class="icon-button" href="<?= urlFor_('users/edit', { id: user.id }) ?>" aria-label="Edit <?= user.email || 'user' ?>" title="Edit"><?!= icon_('pencil') ?></a></td><? } ?>
-      </tr>
-      <? }); ?>
-    </tbody>
-  </table>
+<div class="data-table" data-table>
+  <?!= tableTools_({
+    search: 'Search users',
+    filter: { label: 'Status', options: [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }] },
+  }) ?>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr><th data-sort>Email</th><th data-sort>Name</th><th data-sort>Role</th><th data-sort>Status</th><? if (canEdit) { ?><th><span class="visually-hidden">Actions</span></th><? } ?></tr>
+      </thead>
+      <tbody>
+        <? users.forEach((user) => { ?>
+        <tr class="clickable <?= user.active ? '' : 'faded' ?>" data-filter="<?= user.active ? 'active' : 'inactive' ?>">
+          <td><a class="row-link" href="<?= urlFor_('users/show', { id: user.id }) ?>"><?= user.email || 'No email' ?></a></td>
+          <td><?= user.name || '' ?></td>
+          <td><?= user.role ?></td>
+          <td><? if (user.active) { ?><span class="badge success dot">Active</span><? } else { ?><span class="badge dot-open">Inactive</span><? } ?></td>
+          <? if (canEdit) { ?><td class="number"><a class="icon-button" href="<?= urlFor_('users/edit', { id: user.id }) ?>" aria-label="Edit <?= user.email || 'user' ?>" title="Edit"><?!= icon_('pencil') ?></a></td><? } ?>
+        </tr>
+        <? }); ?>
+      </tbody>
+    </table>
+  </div>
 </div>

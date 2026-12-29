@@ -121,18 +121,58 @@
   .card { display: grid; gap: 0.75rem; padding: 1.25rem; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow); }
   .table-card { position: relative; overflow-x: auto; padding: 0.25rem 0.375rem; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow); }
   table { width: 100%; border-collapse: separate; border-spacing: 0 0.125rem; font-size: inherit; } /* The gap keeps a hovered row apart from the header. */
-  th, td { padding: 0.625rem 1rem; text-align: left; }
-  th { padding-block: 0.5rem; background: var(--surface-hover); font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
-  td { border-top: 1px solid var(--border); }
-  tbody tr:first-child td { border-top-color: transparent; }
+  th, td { padding: 0.25rem 1rem; text-align: left; }
+  th { height: 2.25rem; background: var(--surface-hover); font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
+  td { height: 2.5rem; border-top: 1px solid var(--border); }
+  tbody tr:nth-child(1 of :not([hidden])) td { border-top-color: transparent; }
+  tr.faded td { color: var(--text-muted); }
   tr.clickable { cursor: pointer; }
-  tr.clickable:hover td { background: var(--surface-hover); }
-  tr.clickable:hover td, tr.clickable:hover + tr td { border-top-color: transparent; }
-  /* The header and the hovered row are pills, like the menu. */
-  th:first-child, tr.clickable:hover td:first-child { border-top-left-radius: var(--radius-pill); border-bottom-left-radius: var(--radius-pill); }
-  th:last-child, tr.clickable:hover td:last-child { border-top-right-radius: var(--radius-pill); border-bottom-right-radius: var(--radius-pill); }
+  tr.clickable:hover td, tbody tr:has(.checkbox:checked) td { background: var(--surface-hover); border-top-color: transparent; }
+  tr.clickable:hover + tr td, tr:has(.checkbox:checked) + tr td { border-top-color: transparent; }
+  /* The header and highlighted rows are pills, like the menu. Hidden columns don't count as ends. */
+  :is(thead tr, tr.clickable:hover, tr:has(.checkbox:checked)) > :nth-child(1 of :not([hidden])) { border-top-left-radius: var(--radius-pill); border-bottom-left-radius: var(--radius-pill); }
+  :is(thead tr, tr.clickable:hover, tr:has(.checkbox:checked)) > :nth-last-child(1 of :not([hidden])) { border-top-right-radius: var(--radius-pill); border-bottom-right-radius: var(--radius-pill); }
+  .check-cell { width: 2.125rem; padding-right: 0; }
+  .table-empty { max-width: none; padding: 1.5rem 1rem; text-align: center; color: var(--text-muted); }
   .row-link { text-decoration: none; }
   .number { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .sort-button { display: inline-flex; vertical-align: middle; align-items: center; gap: 0.25rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .sort-button:hover, th[aria-sort] .sort-button { color: var(--text); }
+  .number .sort-button { flex-direction: row-reverse; }
+  .sort-button .icon { width: 0.75rem; height: 0.75rem; opacity: 0; }
+  .sort-button:is(:hover, :focus-visible) .icon { opacity: 0.5; }
+  th[aria-sort] .sort-button .icon { opacity: 1; }
+  th[aria-sort="ascending"] .sort-button .icon { rotate: 180deg; }
+
+  /* Search pill above a table */
+  .data-table { display: grid; gap: 0.75rem; }
+  .data-table > * { min-width: 0; }
+  .table-tools { display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.375rem; background: var(--surface); border-radius: var(--radius-pill); box-shadow: var(--shadow); }
+  .table-tools .select .control { min-height: 2.25rem; padding: 0.25rem 2.25rem 0.25rem 0.875rem; border-color: transparent; background: none; color: var(--text); font-weight: 600; }
+  .table-tools .select .control:hover { background: var(--surface-hover); }
+  .table-tools .select .icon { right: 0.75rem; }
+  .table-tools .select-list { width: max-content; min-width: 100%; }
+  .table-search { flex: 1; display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding-left: 0.625rem; border-radius: var(--radius-pill); color: var(--text-muted); cursor: text; }
+  .table-search:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; }
+  .table-search input { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 2.25rem; padding: 0 0.625rem 0 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; }
+  .table-search input::placeholder { color: var(--text-muted); opacity: 1; }
+  .table-count { padding-inline: 0.5rem; font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
+  .table-count:empty { padding: 0; }
+  .table-tools .icon-button { margin: 0; }
+
+  /* Small panel that opens from a button */
+  .popup { position: relative; }
+  .popup summary { list-style: none; }
+  .popup summary::-webkit-details-marker { display: none; }
+  .popup-panel { position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 6; display: grid; width: max-content; max-width: calc(100vw - 2.5rem); padding: 0.375rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow); }
+  .popup-option { display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 1rem 0.5rem 0.75rem; border-radius: var(--radius-pill); cursor: pointer; }
+  .popup-option:hover { background: var(--surface-hover); }
+
+  .checkbox { -webkit-appearance: none; appearance: none; flex: none; display: inline-grid; place-items: center; width: 1.125rem; height: 1.125rem; margin: 0; border: 1px solid var(--field-border); border-radius: 0.375rem; background: var(--field); color: var(--on-accent); vertical-align: middle; cursor: pointer; }
+  .checkbox:is(:checked, :indeterminate) { border-color: var(--accent); background: var(--accent); }
+  .checkbox:checked::before { content: ""; width: 0.3125rem; height: 0.5625rem; margin-top: -0.125rem; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+  .checkbox:indeterminate::before { content: ""; width: 0.5rem; height: 2px; background: currentColor; }
 
   /* Details of one record */
   .details { gap: 0; max-width: 48rem; margin: 0; padding: 0.5rem 1.25rem; }
@@ -153,6 +193,8 @@
   .icon-button { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-block: -0.25rem; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-muted); cursor: pointer; vertical-align: middle; }
   .icon-button:hover { background: var(--neutral-surface); color: var(--text); }
   .badge { display: inline-block; padding: 0.125rem 0.625rem; border-radius: var(--radius-pill); background: var(--neutral-surface); font-size: 0.8125rem; white-space: nowrap; }
+  .badge.dot::before, .badge.dot-open::before { content: ""; display: inline-block; width: 0.4375rem; height: 0.4375rem; margin-right: 0.375rem; border: 1.5px solid currentColor; border-radius: 50%; vertical-align: 0.0625rem; }
+  .badge.dot::before { background: currentColor; }
   .badge.success, .message.success { background: var(--success-surface); color: var(--success); }
   .badge.danger, .message.danger { background: var(--danger-surface); color: var(--danger); }
   .message { padding: 0.75rem 1.25rem; border-radius: var(--radius-card); background: var(--neutral-surface); }
@@ -239,8 +281,15 @@
     .details > div { grid-template-columns: minmax(0, 1fr); }
     .form { padding: 1.25rem; }
     .form-grid { grid-template-columns: minmax(0, 1fr); }
-    .control { font-size: 1rem; } /* Stops iPhones zooming in. */
+    table { width: max-content; min-width: 100%; } /* Scroll sideways instead of squeezing the text. */
+    td { max-width: 16rem; }
+    .control, .table-search input { font-size: 1rem; } /* Stops iPhones zooming in. */
     .date-panel { left: -0.75rem; width: min(19rem, calc(100vw - 3.5rem)); }
+  }
+
+  /* Touch screens have no hover, so always show which columns can be sorted. */
+  @media (hover: none) {
+    th:not([aria-sort]) .sort-button .icon { opacity: 0.5; }
   }
 
   @media (prefers-reduced-motion: reduce) {

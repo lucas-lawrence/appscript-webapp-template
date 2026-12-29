@@ -68,6 +68,22 @@ function field_(options) {
 }
 
 /**
+ * Returns the search pill for a table. Print it with <?!= ?> inside a
+ * <div data-table>, above the table.
+ *
+ *   tableTools_({
+ *     search: 'Search tasks',
+ *     filter: { label: 'Status', options: [{ value: 'open', label: 'Open' }] },
+ *     columns: true,    // lets people hide columns marked data-optional
+ *   })
+ *
+ * The filter shows rows whose data-filter equals the chosen value.
+ */
+function tableTools_({ search = 'Search', filter = null, columns = false } = {}) {
+  return renderTemplate_('components/table_tools', { search, filter, columns });
+}
+
+/**
  * Shows labels and values as HTML. Print it with <?!= ?>.
  *
  *   details_(recordRows_(User, user))                   every column of a record
