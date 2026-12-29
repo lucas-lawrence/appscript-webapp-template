@@ -292,7 +292,7 @@ erDiagram
 
 ## Themes
 
-The app uses the `floating-pill` theme: a floating menu, rounded cards and a dotted page. It follows each visitor's light or dark setting. See the [theme gallery](docs/themes/README.md) for every theme and the idea behind it.
+The app uses the `floating-pill` theme: a floating menu, rounded cards and a dotted page. It follows each visitor's light or dark setting until they choose a mode with the switch in the header. See the [theme gallery](docs/themes/README.md) for every theme and the idea behind it.
 
 ![The style guide page in the floating-pill theme](docs/themes/floating-pill-light.png)
 
