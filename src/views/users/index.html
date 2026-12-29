@@ -2,10 +2,17 @@
   <h1>Users</h1>
   <p class="muted">People who can open this app.</p>
 </div>
+<? if (canEdit) { ?>
+<div class="row">
+  <a class="button primary" href="<?= urlFor_('users/new') ?>">Add user</a>
+</div>
+<? } else { ?>
+<p class="message">You can see users but not change them. Ask the owner of the Sheet to let you edit the protected <code>users</code> tab.</p>
+<? } ?>
 <div class="table-card">
   <table>
     <thead>
-      <tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th></tr>
+      <tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><? if (canEdit) { ?><th><span class="visually-hidden">Actions</span></th><? } ?></tr>
     </thead>
     <tbody>
       <? users.forEach((user) => { ?>
@@ -14,6 +21,7 @@
         <td><?= user.name || '' ?></td>
         <td><?= user.role ?></td>
         <td><? if (user.active) { ?><span class="badge success">Active</span><? } else { ?><span class="badge">Inactive</span><? } ?></td>
+        <? if (canEdit) { ?><td class="number"><a class="chip" href="<?= urlFor_('users/edit', { id: user.id }) ?>" aria-label="Edit <?= user.email || 'user' ?>">Edit</a></td><? } ?>
       </tr>
       <? }); ?>
     </tbody>

@@ -19,7 +19,7 @@
       <? if (mainMenu.length) { ?>
       <nav class="menu" aria-label="Main">
         <? mainMenu.forEach((item) => { ?>
-        <a href="<?= urlFor_(item.page) ?>" <? if (item.page === page) { ?>aria-current="page"<? } ?>><?!= icon_(item.icon) ?><?= item.label ?></a>
+        <a href="<?= urlFor_(item.page) ?>" <? if (item.page === page || page.startsWith(item.page + '/')) { ?>aria-current="page"<? } ?>><?!= icon_(item.icon) ?><?= item.label ?></a>
         <? }); ?>
       </nav>
       <? } ?>
@@ -53,6 +53,7 @@
     </footer>
     <?!= renderTemplate_('components/select') ?>
     <?!= renderTemplate_('components/date_picker') ?>
+    <?!= renderTemplate_('components/form') ?>
     <script>
       /* Light and dark switch. */
       (function () {

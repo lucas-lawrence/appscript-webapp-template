@@ -32,7 +32,7 @@ function renderTemplate_(view, data = {}) {
 /** Keeps only the menu items this person can open. */
 function menuFor_(items, user) {
   if (APP.requireUser !== false && !user) return [];
-  return items.filter((item) => hasOwn_(ROUTES, item.page) && canOpen_(item.page, user));
+  return items.filter((item) => hasOwn_(ROUTES, item.page) && canOpen_(ROUTES[item.page], user));
 }
 
 /** Returns an icon from src/config/icons.js as HTML. Print it with <?!= ?>. */
@@ -54,12 +54,15 @@ function initial_(user) {
  *
  * type: text (default), email, number, textarea, select, toggle, date, datetime
  * Also: value, hint, error, wide (full width), options ([{ value, label }] for select).
- * Dates use '2026-12-29'. Dates with a time use '2026-12-29T14:30'.
+ * Values from `date` and `datetime` columns can be passed as they are.
  */
 function field_(options) {
   const settings = {
     type: 'text', label: options.name, value: '', hint: '', error: '', required: false, wide: false, options: [], ...options,
   };
   if (settings.value === null || settings.value === undefined) settings.value = '';
+  if (typeof settings.value.getTime === 'function') {
+    settings.value = Utilities.formatDate(settings.value, Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm");
+  }
   return renderTemplate_('components/field', { ...settings, id: `field-${settings.name}` });
 }

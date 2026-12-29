@@ -14,3 +14,12 @@
 function doGet(event) {
   return handleRequest_(event);
 }
+
+/**
+ * Entry point for every form. `name` is a key in FORMS in src/config/routes.js.
+ * Anyone who can open the app can call this from their browser with any values,
+ * so handleForm_ checks the user and their role every time.
+ */
+function submitForm(name, values) {
+  return handleForm_(name, values);
+}

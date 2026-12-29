@@ -54,11 +54,31 @@ function readTable_(model) {
   return { sheet, headers, rows };
 }
 
+/** Reads a tab that is about to change. Stops before anything is half saved. */
+function readTableToWrite_(model) {
+  const table = readTable_(model);
+  if (!canWrite_(table.sheet)) throw namedError_('ReadOnlyError', `Tab "${model.table}" is protected.`);
+  return table;
+}
+
+/** Whether a tab's protection lets this visitor change it. */
+function canWrite_(sheet) {
+  try {
+    return sheet.getProtections(SpreadsheetApp.ProtectionType.SHEET).every((protection) => protection.canEdit());
+  } catch (error) {
+    return false; // Google may refuse to list protections to people who can only view.
+  }
+}
+
 /** Converts a cell to a JavaScript value. Blank or unreadable cells become null. */
 function fromCell_(type, cell) {
   if (cell === '' || cell === null || cell === undefined) return null;
   if (type === 'boolean') return String(cell).trim().toLowerCase() === 'true';
   if (type === 'number') return Number.isFinite(Number(cell)) ? Number(cell) : null;
+  if (type === 'date' && typeof cell.getTime === 'function') {
+    // Sheets stores a day as midnight in the Sheet's own time zone.
+    return Utilities.formatDate(cell, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+  }
   if (type === 'datetime') {
     const date = new Date(cell);
     return Number.isNaN(date.getTime()) ? null : date;

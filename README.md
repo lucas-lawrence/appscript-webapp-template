@@ -185,11 +185,12 @@ The app runs as each visitor by default because Google usually hides a visitor's
 
 ### Add a user
 
-There is no form for this yet, so add them in the Sheet:
+1. Open **Users** in the app and choose **Add user**. Only admins see this page.
+2. With the default setting, also share the Sheet with them: **Viewer** if they only read data, **Editor** if they need to save it.
 
-1. In the `users` tab, fill in `email`, `role_id` and `active` (`TRUE`) on a new row. Copy the `role_id` from the `id` column of the `roles` tab.
-2. Run `setupDatabase` again. It fills in the row's `id` and dates.
-3. With the default setting, share the Sheet with them: **Viewer** if they only read data, **Editor** if they need to save it.
+To stop someone using the app, edit them and turn **Active** off. This keeps their row, so other records can still point to it. With the default setting, also stop sharing the Sheet with them. The app always keeps at least one active admin.
+
+**Let another admin manage users:** with the default setting, only the Sheet's owner can change the locked `users` tab. The owner can open it, go to **Data → Protect sheets and ranges**, choose "Controls who can use the app" and add the other admin under **Change permissions**. They also need edit access to the Sheet.
 
 ### Limit a page to a role
 
@@ -255,7 +256,9 @@ const User = defineModel_('User', {
 });
 ```
 
-Column types are `string`, `number`, `boolean` and `datetime`. After you add or change a model, push the code and run `setupDatabase`.
+Column types are `string`, `number`, `boolean`, `date` and `datetime`. A `date` is text such as `2026-12-29`, so time zones can't shift it by a day. Column options are `required`, `unique`, `default` and `pattern`, a regular expression that text must match. For any other rule, add a `validate` function, as in `src/models/user.js`.
+
+After you add or change a model, push the code and run `setupDatabase`.
 
 | Call | Result |
 |---|---|
@@ -317,7 +320,7 @@ Print fields with `field_()` so every form looks and behaves the same:
 | Option | Use |
 |---|---|
 | `type` | `text` (default), `email`, `number`, `textarea`, `select`, `toggle`, `date` or `datetime` |
-| `value` | The current value. Dates use `2026-12-29`, or `2026-12-29T14:30` with a time. |
+| `value` | The current value. You can pass a value from a `date` or `datetime` column as it is. |
 | `options` | Choices for a `select`: `[{ value: 'a', label: 'Option A' }]` |
 | `hint`, `error` | Text shown under the field |
 | `required` | Fields that are not required are marked "Optional" |
@@ -325,7 +328,38 @@ Print fields with `field_()` so every form looks and behaves the same:
 
 In the calendar, click `December 2026` to choose a month, then `2026` to choose a year. Today has a ring around it. Dropdowns and the calendar also work with the keyboard.
 
-Forms can't save yet. That is the next step in the [roadmap](#roadmap).
+### Save a form
+
+The Users pages are a complete example. A form needs three parts:
+
+1. **The view.** Name the form in `data-form`, and use the model's column names for the fields.
+
+   ```html
+   <form class="card form" data-form="tasks/save">
+     <div class="form-grid">
+       <?!= field_({ name: 'title', label: 'Title', required: true }) ?>
+     </div>
+     <div class="row"><button class="button primary" type="submit">Save</button></div>
+   </form>
+   ```
+
+2. **A line in `FORMS`** in `src/config/routes.js`. Add `roles` here too, because limiting only the page does not protect the form.
+
+   ```js
+   'tasks/save': { roles: ['admin'], action: (request) => TasksController.save(request) },
+   ```
+
+3. **The controller action.** Pick the values you expect from `request.params`, save them, and return a message.
+
+   ```js
+   save(request) {
+     const { title } = request.params;
+     Task.create({ title });
+     return { message: 'Task added.', links: [{ label: 'Back to tasks', url: urlFor_('tasks') }] };
+   },
+   ```
+
+If the model refuses a value, the form shows the problem under that field and keeps what was typed. Every save checks the user and their role again on the server.
 
 ## Release a new version
 
@@ -357,13 +391,13 @@ Creating a new deployment instead gives you a new URL.
 .
 ├── src/                        # The only folder uploaded to Apps Script
 │   ├── appsscript.json         # Manifest: time zone and web app access
-│   ├── main.js                 # Entry point: doGet
+│   ├── main.js                 # Entry points: doGet for pages, submitForm for forms
 │   ├── setup.js                # setupDatabase: creates tabs, roles and the first admin
 │   ├── config/
 │   │   ├── app.js              # App name, theme and whether users must be listed
 │   │   ├── icons.js            # Icons for the menu
 │   │   ├── navigation.js       # Links in the menu and footer
-│   │   └── routes.js           # Maps each page to a controller action
+│   │   └── routes.js           # Maps each page and form to a controller action
 │   ├── core/                   # Shared framework code; apps rarely change this
 │   │   ├── auth.js             # Finds the signed-in user and their role
 │   │   ├── database.js         # Reads and writes the Sheet
@@ -375,7 +409,7 @@ Creating a new deployment instead gives you a new URL.
 │   ├── controllers/            # One file per resource
 │   └── views/
 │       ├── layouts/            # Page shell and shared styles
-│       ├── components/         # Form field, dropdown and calendar
+│       ├── components/         # Form field, dropdown, calendar and saving
 │       ├── themes/             # One file per theme
 │       ├── errors/             # "Not found", "no access" and other error pages
 │       ├── home/               # One folder per resource
@@ -420,8 +454,8 @@ Write the PRD in `docs/prd/` before building a feature. It gives both developers
 - [x] User access: Google sign-in, users and roles
 - [x] First theme, style guide and contributor guide
 - [x] Form fields and calendar
-- [ ] Forms: send data from a page to a controller
-- [ ] Manage users from the app
+- [x] Forms: send data from a page to a controller
+- [x] Manage users from the app
 - [ ] Script that generates the Mermaid ER diagram from the models
 - [ ] `AGENTS.md` and a PRD template
 
@@ -433,6 +467,7 @@ Write the PRD in `docs/prd/` before building a feature. It gives both developers
 | clasp warns about the default OAuth client, or login stops working | Log in again with [your own OAuth client](#3-create-your-own-oauth-client). |
 | Google blocks the login | Your Workspace admin may restrict third-party apps. Use an **Internal** OAuth client or ask them to allow it. |
 | "You don't have access" | Check that the email is in the `users` tab once only, with `active` set to `TRUE` and a valid `role_id`. With the default setting, also share the Sheet with that person. |
+| "Your Google account can't change this data" | The Sheet is not shared with that person as an editor, or the tab is protected. See [Add a user](#add-a-user). |
 | "Setup needed" | Run `setupDatabase` in the script editor. |
 | `defineModel_ is not defined` | Files loaded in the wrong order. Run `clasp push` again; it uploads `core/` before `models/`. |
 | `clasp push` uploads nothing | Check that `rootDir` in `.clasp.json` is `src`, then run `clasp show-file-status`. |

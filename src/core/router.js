@@ -19,7 +19,7 @@ function handleRequest_(event) {
       return render_('errors/not_found', { title: 'Page not found' });
     }
 
-    if (!canOpen_(page, currentRequest_.user)) return renderNoAccess_();
+    if (!canOpen_(ROUTES[page], currentRequest_.user)) return renderNoAccess_();
 
     const route = ROUTES[page];
     const action = typeof route === 'function' ? route : route.action;
@@ -32,6 +32,43 @@ function handleRequest_(event) {
       return render_('errors/setup_needed', { title: 'Setup needed' });
     }
     return render_('errors/server_error', { title: 'Something went wrong' });
+  }
+}
+
+/**
+ * Checks access and runs a form's action. Returns plain data for the browser:
+ * { saved: true, message, links } or { saved: false, message, errors }.
+ */
+function handleForm_(name, values) {
+  const refuse = (message, errors = {}) => ({ saved: false, message, errors });
+  const noAccess = 'Not saved. You don\'t have access to this form.';
+  const params = Object.fromEntries(
+    Object.entries(values || {}).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value])
+  );
+  currentRequest_ = { page: name, params, user: null };
+
+  try {
+    if (APP.requireUser !== false) {
+      currentRequest_.user = currentUser_();
+      if (!currentRequest_.user) return refuse(noAccess);
+    }
+    if (!hasOwn_(FORMS, name) || !canOpen_(FORMS[name], currentRequest_.user)) return refuse(noAccess);
+
+    const form = FORMS[name];
+    const action = typeof form === 'function' ? form : form.action;
+    return { ...action(currentRequest_), saved: true };
+  } catch (error) {
+    const kind = error && error.name;
+    if (kind === 'ValidationError') return refuse('Not saved. Check the fields below.', error.errors);
+    if (kind === 'RecordNotFound') return refuse('Not saved. This record no longer exists.');
+    if (kind === 'RecordInUse') return refuse(`Not saved. ${error.message}`);
+
+    console.error(`Error in form "${name}": ${(error && error.stack) || error}`);
+    // Google's own message is the only sign that a visitor can only view the Sheet.
+    if (kind === 'ReadOnlyError' || /permission|protected/i.test(error && error.message)) {
+      return refuse('Not saved. Your Google account can\'t change this data. Ask the owner of the Sheet for edit access.');
+    }
+    return refuse('Something went wrong, so this may not be saved. Check before trying again.');
   }
 }
 

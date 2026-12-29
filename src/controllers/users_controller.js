@@ -3,6 +3,48 @@ const UsersController = {
     const roleNames = {};
     Role.all().forEach((role) => { roleNames[role.id] = role.name; });
     const users = User.all().map((user) => ({ ...user, role: roleNames[user.role_id] || 'No role' }));
-    return render_('users/index', { title: 'Users', users });
+    return render_('users/index', { title: 'Users', users, canEdit: User.canWrite() });
+  },
+
+  add(request) {
+    return showUserForm_({ active: true });
+  },
+
+  edit(request) {
+    const user = User.find(request.params.id);
+    if (!user) return render_('errors/not_found', { title: 'Page not found' });
+    return showUserForm_(user);
+  },
+
+  /** Adds a user, or changes one if the form sent an id. */
+  save(request) {
+    const { id, name, role_id, active } = request.params;
+    const email = String(request.params.email || '').toLowerCase();
+
+    // A typing mistake here would lock you out.
+    if (id === request.user.id && email !== request.user.email.trim().toLowerCase()) {
+      throw validationError_('User', { email: 'can\'t be changed on your own account' });
+    }
+
+    const attributes = { email, name, role_id, active };
+    const back = { label: 'Back to users', url: urlFor_('users') };
+    if (id) {
+      User.update(id, attributes);
+      return { message: 'Changes saved.', links: [back] };
+    }
+    User.create(attributes);
+    return {
+      message: `User added. If this app runs as each visitor, which is the default, also share the Sheet with ${email}.`,
+      links: [back, { label: 'Add another', url: urlFor_('users/new') }],
+    };
   },
 };
+
+function showUserForm_(record) {
+  return render_('users/form', {
+    title: record.id ? 'Edit user' : 'Add user',
+    record,
+    isSelf: record.id === currentRequest_.user.id,
+    roles: Role.all().map((role) => ({ value: role.id, label: role.name })),
+  });
+}

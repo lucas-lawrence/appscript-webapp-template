@@ -1,7 +1,7 @@
 /** Every model, by name. */
 const MODELS_ = {};
 
-const COLUMN_TYPES_ = ['string', 'number', 'boolean', 'datetime'];
+const COLUMN_TYPES_ = ['string', 'number', 'boolean', 'date', 'datetime'];
 const AUTOMATIC_COLUMNS_ = ['id', 'created_at', 'updated_at'];
 
 /**
@@ -12,11 +12,17 @@ const AUTOMATIC_COLUMNS_ = ['id', 'created_at', 'updated_at'];
  *     belongsTo: ['Category'],   // adds a required category_id column
  *   });
  *
- * Column options: type (string, number, boolean, datetime), required, unique, default.
+ * Column options: type (string, number, boolean, date, datetime), required, unique,
+ * default, and pattern (a regular expression that text must match).
+ * A date is text such as '2026-12-29', so time zones can't shift it by a day.
+ *
+ * For any other rule, add validate(record, previous). It returns problems by
+ * column, such as { name: 'is too long' }, or {}. `previous` is null for a new record.
+ *
  * The tab name is the plural of the model name. Set `table` to choose another.
  * Records are plain objects, such as { id, name, category_id, created_at, updated_at }.
  */
-function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(name) } = {}) {
+function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(name), validate = null } = {}) {
   Object.entries(columns).forEach(([column, options]) => {
     if (AUTOMATIC_COLUMNS_.includes(column)) throw new Error(`${name}: "${column}" is added automatically.`);
     if (!COLUMN_TYPES_.includes(options.type)) throw new Error(`${name}.${column}: unknown type "${options.type}".`);
@@ -30,6 +36,7 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
   const model = {
     name,
     table,
+    validate,
     columns: {
       id: { type: 'string' },
       ...columns,
@@ -56,14 +63,19 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
       return model.all().filter((record) => wanted.every(([column, value]) => sameValue_(record[column], value)));
     },
 
+    /** Whether this visitor may change the tab, as far as its protection goes. */
+    canWrite() {
+      return canWrite_(readTable_(model).sheet);
+    },
+
     create(attributes) {
       return withLock_(() => {
-        const { sheet, headers, rows } = readTable_(model);
+        const { sheet, headers, rows } = readTableToWrite_(model);
         const defaults = {};
         Object.entries(model.columns).forEach(([column, options]) => {
           defaults[column] = options.default === undefined ? null : options.default;
         });
-        const record = validate_(model, defaults, attributes, rows);
+        const record = validate_(model, defaults, attributes, rows, null);
         const now = new Date();
         Object.assign(record, { id: Utilities.getUuid(), created_at: now, updated_at: now });
 
@@ -80,9 +92,9 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
     /** Changes only the given columns. Other cells in the row are left alone. */
     update(id, attributes) {
       return withLock_(() => {
-        const { sheet, headers, rows } = readTable_(model);
+        const { sheet, headers, rows } = readTableToWrite_(model);
         const row = findRow_(model, rows, id);
-        const record = validate_(model, row.record, attributes, rows);
+        const record = validate_(model, row.record, attributes, rows, row.record);
         record.updated_at = new Date();
 
         [...Object.keys(attributes), 'updated_at'].forEach((column) => {
@@ -96,7 +108,7 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
     /** Removes the row. Refuses if another record still points to it. */
     delete(id) {
       withLock_(() => {
-        const { sheet, rows } = readTable_(model);
+        const { sheet, rows } = readTableToWrite_(model);
         const row = findRow_(model, rows, id);
 
         Object.values(MODELS_).forEach((child) => {
@@ -129,7 +141,7 @@ function findRow_(model, rows, id) {
  * Returns a copy of `current` with the new attributes applied. If anything is
  * invalid it throws a ValidationError whose `errors` maps columns to messages.
  */
-function validate_(model, current, attributes, rows) {
+function validate_(model, current, attributes, rows, previous) {
   const record = { ...current };
   const errors = {};
 
@@ -151,6 +163,10 @@ function validate_(model, current, attributes, rows) {
       if (options.required) errors[column] = 'is required';
       return;
     }
+    if (options.pattern && !options.pattern.test(String(value).trim())) {
+      errors[column] = 'is not valid';
+      return;
+    }
     if (options.unique) {
       const normalise = (item) => String(item).trim().toLowerCase();
       const taken = rows.some((row) => (
@@ -166,13 +182,18 @@ function validate_(model, current, attributes, rows) {
     }
   });
 
-  if (Object.keys(errors).length) {
-    const summary = Object.entries(errors).map(([column, message]) => `${column} ${message}`).join(', ');
-    const error = namedError_('ValidationError', `${model.name}: ${summary}`);
-    error.errors = errors;
-    throw error;
-  }
+  // Custom rules can rely on every column having passed the checks above.
+  if (!Object.keys(errors).length && model.validate) Object.assign(errors, model.validate(record, previous));
+  if (Object.keys(errors).length) throw validationError_(model.name, errors);
   return record;
+}
+
+/** `errors` maps columns to text that follows the label, such as "is required". */
+function validationError_(name, errors) {
+  const summary = Object.entries(errors).map(([column, message]) => `${column} ${message}`).join(', ');
+  const error = namedError_('ValidationError', `${name}: ${summary}`);
+  error.errors = errors;
+  return error;
 }
 
 /** Converts input, such as text from a form, to a column's type. Blank becomes null. */
@@ -194,6 +215,11 @@ function castValue_(type, value) {
   }
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) throw new Error('must be a date');
+  if (type === 'date') {
+    // Rejects days that don't exist, such as 2026-02-30.
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || date.toISOString().slice(0, 10) !== value) throw new Error('must be a date');
+    return value;
+  }
   return date;
 }
 
