@@ -301,6 +301,32 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 - **See every component:** open the app with `?page=styleguide` at the end of the URL, then copy the HTML you need from `src/views/styleguide/index.html`. To hide this page in a finished app, remove it from `routes.js` and `navigation.js`.
 - **Add your own:** follow [Add a theme](CONTRIBUTING.md#add-a-theme). For a company theme, add the file to your app's private repository.
 
+### Form fields
+
+Print fields with `field_()` so every form looks and behaves the same:
+
+```html
+<div class="card form">
+  <div class="form-grid">
+    <?!= field_({ name: 'title', label: 'Title', required: true }) ?>
+    <?!= field_({ name: 'due', label: 'Due date', type: 'date' }) ?>
+  </div>
+</div>
+```
+
+| Option | Use |
+|---|---|
+| `type` | `text` (default), `email`, `number`, `textarea`, `select`, `toggle`, `date` or `datetime` |
+| `value` | The current value. Dates use `2026-12-29`, or `2026-12-29T14:30` with a time. |
+| `options` | Choices for a `select`: `[{ value: 'a', label: 'Option A' }]` |
+| `hint`, `error` | Text shown under the field |
+| `required` | Fields that are not required are marked "Optional" |
+| `wide` | Uses the full width of the form |
+
+In the calendar, click `December 2026` to choose a month, then `2026` to choose a year. Today has a ring around it. Dropdowns and the calendar also work with the keyboard.
+
+Forms can't save yet. That is the next step in the [roadmap](#roadmap).
+
 ## Release a new version
 
 Users open a URL ending in `/exec`, which stays on a fixed version until you release again.
@@ -348,7 +374,8 @@ Creating a new deployment instead gives you a new URL.
 │   ├── models/                 # One file per model, one Sheet tab per model
 │   ├── controllers/            # One file per resource
 │   └── views/
-│       ├── layouts/            # Page shell and shared components
+│       ├── layouts/            # Page shell and shared styles
+│       ├── components/         # Form field, dropdown and calendar
 │       ├── themes/             # One file per theme
 │       ├── errors/             # "Not found", "no access" and other error pages
 │       ├── home/               # One folder per resource
@@ -378,7 +405,7 @@ Write the PRD in `docs/prd/` before building a feature. It gives both developers
 
 - **One model, one tab.** The `User` model is stored in the `users` tab.
 - **Models define the schema.** `setupDatabase` creates missing tabs and headers. Don't rename columns in the Sheet by hand.
-- **Every row has an `id`, `created_at` and `updated_at`.** Records are found by `id`, never by row number, because sorting or deleting rows changes the numbers.
+- **Every row has an `id`, `created_at` and `updated_at`.** The `id` is a random UUID, not 1, 2, 3, so it is never reused. Records are found by `id`, never by row number, because sorting or deleting rows changes the numbers.
 - **Relationships use `<model>_id` columns**, such as `role_id`.
 - **Only models touch the Sheet.** Controllers call models, and views only display what they are given.
 - **Writes use a lock**, so two people saving at once don't overwrite each other's rows.
@@ -392,6 +419,7 @@ Write the PRD in `docs/prd/` before building a feature. It gives both developers
 - [x] Models: Sheet setup, validation, and create, read, update and delete
 - [x] User access: Google sign-in, users and roles
 - [x] First theme, style guide and contributor guide
+- [x] Form fields and calendar
 - [ ] Forms: send data from a page to a controller
 - [ ] Manage users from the app
 - [ ] Script that generates the Mermaid ER diagram from the models

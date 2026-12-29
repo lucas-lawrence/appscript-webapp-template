@@ -46,3 +46,20 @@ function initial_(user) {
   const [letter = '?'] = (user.name || user.email || '').trim();
   return letter.toUpperCase();
 }
+
+/**
+ * Returns one form field as HTML. Print it with <?!= ?>.
+ *
+ *   field_({ name: 'email', label: 'Email', type: 'email', required: true })
+ *
+ * type: text (default), email, number, textarea, select, toggle, date, datetime
+ * Also: value, hint, error, wide (full width), options ([{ value, label }] for select).
+ * Dates use '2026-12-29'. Dates with a time use '2026-12-29T14:30'.
+ */
+function field_(options) {
+  const settings = {
+    type: 'text', label: options.name, value: '', hint: '', error: '', required: false, wide: false, options: [], ...options,
+  };
+  if (settings.value === null || settings.value === undefined) settings.value = '';
+  return renderTemplate_('components/field', { ...settings, id: `field-${settings.name}` });
+}
