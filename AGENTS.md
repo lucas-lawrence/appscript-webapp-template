@@ -34,6 +34,8 @@ Read the [README](README.md) section for the task before you start. It has the f
 
 Copy the pattern of the Users pages: `src/models/user.js`, `src/controllers/users_controller.js` and `src/views/users/`.
 
+Do only the steps the task needs. Adding a model on its own is steps 1, 6 and 7.
+
 1. Define the model. `id`, `created_at` and `updated_at` are added automatically.
 2. Add the controller actions: `index`, `show`, `add`, `edit` and `save`, as needed.
 3. Add the views. Use the existing helpers before writing new HTML: `field_()`, `tableTools_()`, `details_()`, `recordRows_()`, `display_()`, `icon_()` and `urlFor_()`.

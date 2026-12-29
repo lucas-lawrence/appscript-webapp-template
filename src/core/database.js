@@ -126,6 +126,22 @@ function ensureTab_(model) {
   });
 }
 
+/**
+ * Deletes the empty rows and columns after a tab's data. A new tab starts with
+ * 26,000 cells, and empty ones count towards the Sheet's size limit too.
+ */
+function trimTab_(table) {
+  const sheet = findTab_(table);
+  // Keep one empty row. Sheets needs a row below the frozen header, and a row
+  // added straight after the header would copy its bold text.
+  const rows = Math.max(sheet.getLastRow(), 1) + 1;
+  const columns = Math.max(sheet.getLastColumn(), 1);
+  const extraRows = sheet.getMaxRows() - rows;
+  const extraColumns = sheet.getMaxColumns() - columns;
+  if (extraRows > 0) sheet.deleteRows(rows + 1, extraRows);
+  if (extraColumns > 0) sheet.deleteColumns(columns + 1, extraColumns);
+}
+
 /** Stops other Sheet editors changing a tab. The Sheet's owner always can. */
 function protectTab_(table) {
   const sheet = findTab_(table);

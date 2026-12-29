@@ -1,7 +1,8 @@
 /**
  * Prepares the Sheet. Run it from the script editor after the first push and
  * whenever a model changes. It is safe to run again: it adds what is missing
- * and never deletes or renames anything.
+ * and never renames anything or deletes data. It only removes empty rows and
+ * columns after the data, to save space.
  */
 function setupDatabase() {
   // This name has no underscore so the editor can run it, which means browsers
@@ -12,10 +13,11 @@ function setupDatabase() {
   }
 
   withLock_(() => {
-    Object.values(MODELS_)
-      .filter((model) => APP.requireUser !== false || !ACCESS_MODELS_.includes(model.name))
-      .forEach(ensureTab_);
+    const models = Object.values(MODELS_)
+      .filter((model) => APP.requireUser !== false || !ACCESS_MODELS_.includes(model.name));
+    models.forEach(ensureTab_);
     if (APP.requireUser !== false) setupAccess_(email);
+    models.forEach((model) => trimTab_(model.table));
   });
   console.log('Database is ready.');
 }

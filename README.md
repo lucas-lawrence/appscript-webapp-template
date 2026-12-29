@@ -256,9 +256,36 @@ const User = defineModel_('User', {
 });
 ```
 
+### Add a model
+
+For example, to keep a list of members:
+
+1. Create `src/models/member.js`:
+
+   ```js
+   const Member = defineModel_('Member', {
+     columns: {
+       name: { type: 'string', required: true },
+       email: { type: 'string', unique: true },
+       joined_on: { type: 'date' },
+     },
+   });
+   ```
+
+2. Run `clasp push`, then run `setupDatabase` in the script editor. It creates a `members` tab with these columns.
+3. Run `node scripts/generate-erd.js` to update the [database diagram](docs/erd.md).
+
+`Member.all()`, `Member.create(...)` and the other calls below now work in any controller. To show members in the app, [add a page](#add-a-page).
+
+`User` is only for people who sign in to the app. Use a separate model for people you keep records about, such as members or customers.
+
+### Column types and rules
+
 Column types are `string`, `number`, `boolean`, `date` and `datetime`. A `date` is text such as `2026-12-29`, so time zones can't shift it by a day. Column options are `required`, `unique`, `default` and `pattern`, a regular expression that text must match. For any other rule, add a `validate` function, as in `src/models/user.js`.
 
 After you add or change a model, push the code and run `setupDatabase`.
+
+### Read and save records
 
 | Call | Result |
 |---|---|
@@ -467,19 +494,12 @@ Creating a new deployment instead gives you a new URL.
 └── README.md
 ```
 
-_Planned:_
-
-```text
-docs/prd/                       # Product requirements, one file per feature
-```
-
-Write the PRD in `docs/prd/` before building a feature. It gives both developers and AI agents the same description of what to build.
-
 ## Conventions
 
 - **One model, one tab.** The `User` model is stored in the `users` tab.
 - **Models define the schema.** `setupDatabase` creates missing tabs and headers. Don't rename columns in the Sheet by hand.
 - **Every row has an `id`, `created_at` and `updated_at`.** The `id` is a random UUID, not 1, 2, 3, so it is never reused. Records are found by `id`, never by row number, because sorting or deleting rows changes the numbers.
+- **Tabs stay small.** Google Sheets allows [20 million cells](https://support.google.com/drive/answer/37603) in one Sheet, and empty cells count. `setupDatabase` removes the empty rows and columns after each model's data, and the app adds a row whenever it needs one. Other tabs are left alone, so delete the empty `Sheet1` yourself if you don't use it.
 - **Relationships use `<model>_id` columns**, such as `role_id`.
 - **Only models touch the Sheet.** Controllers call models, and views only display what they are given.
 - **Writes use a lock**, so two people saving at once don't overwrite each other's rows.
@@ -498,7 +518,6 @@ Write the PRD in `docs/prd/` before building a feature. It gives both developers
 - [x] Manage users from the app
 - [x] Script that generates the Mermaid ER diagram from the models
 - [x] `AGENTS.md` for AI coding agents
-- [ ] PRD template
 
 ## Troubleshooting
 
