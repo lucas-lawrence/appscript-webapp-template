@@ -7,7 +7,7 @@ Bug fixes, new themes and improvements are welcome. For a large change, open an 
 A theme is one file of colours, fonts and shapes. The layout and components are shared, so a theme never needs to change them.
 
 1. Copy `src/views/themes/floating-pill.html` to `src/views/themes/<your-theme>.html`.
-2. Change the values, but keep every variable name. Colours are written as `light-dark(light value, dark value)`. Update the comment at the top to describe the look.
+2. Change the values, but keep every variable name. Colours are written as `light-dark(light value, dark value)`. Update the comment at the top to describe the look. Then run `node scripts/check-theme.js <your-theme>`, which finds missing variables and colours that are hard to read.
 3. Set `theme: '<your-theme>'` in `src/config/app.js` and run `clasp push`.
 4. Open the app with `?page=styleguide` at the end of the URL. It shows every component.
 5. Take a screenshot of the style guide in light mode and in dark mode, using the switch in the header. Save them as `docs/themes/<your-theme>-light.png` and `docs/themes/<your-theme>-dark.png`. Hide or replace any real names and emails.
@@ -17,7 +17,7 @@ A theme is one file of colours, fonts and shapes. The layout and components are 
 A theme is ready to merge when:
 
 - Every colour has a light and a dark value.
-- Text has a contrast ratio of at least 4.5:1 against its background, and field borders and focus outlines have at least 3:1. You can check this with the [WebAIM contrast checker](https://webaim.org/resources/contrastchecker/).
+- Text has a contrast ratio of at least 4.5:1 against its background, and field borders and focus outlines have at least 3:1. `scripts/check-theme.js` checks this for you.
 - It works at phone width.
 - It works without downloads. If you add a web font, list system fonts after it.
 - It contains no company names, logos or fonts you don't have the right to share.

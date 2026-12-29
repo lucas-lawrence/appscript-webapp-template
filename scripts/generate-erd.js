@@ -10,30 +10,12 @@
  */
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
+const { ROOT, loadApp } = require('./lib/load-app');
 
-const ROOT = path.join(__dirname, '..');
 const OUTPUT = path.join(ROOT, 'docs', 'erd.md');
 
-function listScripts(folder) {
-  return fs.readdirSync(folder, { withFileTypes: true })
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .flatMap((entry) => {
-      const file = path.join(folder, entry.name);
-      if (entry.isDirectory()) return listScripts(file);
-      return entry.name.endsWith('.js') ? [file] : [];
-    });
-}
-
-function loadModels() {
-  const context = vm.createContext({ console });
-  ['core', 'models'].flatMap((folder) => listScripts(path.join(ROOT, 'src', folder))).forEach((file) => {
-    vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
-  });
-  return vm.runInContext('({ models: Object.values(MODELS_), entityName: (name) => snakeCase_(name).toUpperCase() })', context);
-}
-
-function drawDiagram({ models, entityName }) {
+function drawDiagram({ models, snakeCase }) {
+  const entityName = (name) => snakeCase(name).toUpperCase();
   const names = models.map((model) => model.name);
   const relationships = [];
   const entities = models.map((model) => {
@@ -60,14 +42,14 @@ const content = `# Database diagram
 Each box is a model and a tab in the Sheet. To update this file after changing a model, run \`node scripts/generate-erd.js\`.
 
 \`\`\`mermaid
-${drawDiagram(loadModels())}
+${drawDiagram(loadApp())}
 \`\`\`
 
 PK is the row's own id, FK is the id of a row in another tab, and UK is a value that can't repeat.
 `;
 
 if (process.argv.includes('--check')) {
-  const current = fs.existsSync(OUTPUT) ? fs.readFileSync(OUTPUT, 'utf8') : '';
+  const current = fs.existsSync(OUTPUT) ? fs.readFileSync(OUTPUT, 'utf8').replace(/\r\n/g, '\n') : '';
   if (current !== content) {
     console.error('docs/erd.md is out of date. Run: node scripts/generate-erd.js');
     process.exit(1);

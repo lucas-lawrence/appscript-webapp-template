@@ -112,10 +112,27 @@ function recordRows_(model, record) {
     const canOpen = hasOwn_(ROUTES, page) && canOpen_(ROUTES[page], currentRequest_.user);
     return {
       label,
-      value: parent.name || parent.title || parent.id,
+      value: recordName_(MODELS_[references], parent),
       url: canOpen ? urlFor_(page, { id: parent.id }) : '',
     };
   });
+}
+
+/** What to call a record: its name or title, or else its first text column. */
+function recordName_(model, record) {
+  const isText = ([column, { type, references }]) => type === 'string' && !references && column !== 'id';
+  const [firstText] = Object.entries(model.columns).find(isText) || ['id'];
+  return record.name || record.title || record[firstText] || record.id;
+}
+
+/** Every record's name by id. Use it in lists, so the tab is read only once. */
+function namesById_(model) {
+  return Object.fromEntries(model.all().map((record) => [record.id, recordName_(model, record)]));
+}
+
+/** Every record as choices for a select field. */
+function optionsFor_(model) {
+  return Object.entries(namesById_(model)).map(([value, label]) => ({ value, label }));
 }
 
 /** Converts a column's value to text for people: '29 Dec 2026', 'Yes'. */

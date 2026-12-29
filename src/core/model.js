@@ -65,7 +65,8 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
 
     /** Whether this visitor may change the tab, as far as its protection goes. */
     canWrite() {
-      return canWrite_(readTable_(model).sheet);
+      const sheet = findTab_(model.table);
+      return Boolean(sheet) && canWrite_(sheet);
     },
 
     create(attributes) {

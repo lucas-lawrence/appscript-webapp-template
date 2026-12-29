@@ -1,7 +1,6 @@
 const UsersController = {
   index(request) {
-    const roleNames = {};
-    Role.all().forEach((role) => { roleNames[role.id] = role.name; });
+    const roleNames = namesById_(Role);
     const users = User.all().map((user) => ({ ...user, role: roleNames[user.role_id] || 'No role' }));
     return render_('users/index', { title: 'Users', users, canEdit: User.canWrite() });
   },
@@ -9,7 +8,7 @@ const UsersController = {
   show(request) {
     const user = User.find(request.params.id);
     if (!user) return render_('errors/not_found', { title: 'Page not found' });
-    return render_('users/show', { title: user.name || user.email, user, canEdit: User.canWrite() });
+    return render_('users/show', { title: recordName_(User, user), user, canEdit: User.canWrite() });
   },
 
   add(request) {
@@ -52,6 +51,6 @@ function showUserForm_(record) {
     title: record.id ? 'Edit user' : 'Add user',
     record,
     isSelf: record.id === currentRequest_.user.id,
-    roles: Role.all().map((role) => ({ value: role.id, label: role.name })),
+    roles: optionsFor_(Role),
   });
 }

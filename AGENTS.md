@@ -2,7 +2,9 @@
 
 This is a template for web apps on Google Apps Script, with a Google Sheet as the database. It is organised like Rails: models, views, controllers and routes. The code runs on Google's servers, so there is no build step, no `package.json` and no npm packages in the app.
 
-Read the [README](README.md) section for the task before you start. It has the full guides, and this file does not repeat them.
+Read the guide for the task in [docs/guides/](docs/guides/) before you start: [models](docs/guides/models.md), [pages and forms](docs/guides/pages-and-forms.md), [tables](docs/guides/tables.md), [users and access](docs/guides/users-and-access.md) or [releasing](docs/guides/releasing.md). This file does not repeat them.
+
+Step-by-step instructions for bigger tasks are in `.claude/skills/`: [add a feature](.claude/skills/add-feature/SKILL.md) and [add a theme](.claude/skills/add-theme/SKILL.md). Follow them even if your tool doesn't load skills by itself.
 
 ## Rules that keep the app safe
 
@@ -32,13 +34,15 @@ Read the [README](README.md) section for the task before you start. It has the f
 
 ## Add a feature
 
-Copy the pattern of the Users pages: `src/models/user.js`, `src/controllers/users_controller.js` and `src/views/users/`.
+Create a model and its pages with `node scripts/generate-model.js`, then change the files to fit. Run it with `--help` to see how. Don't write those files from nothing.
 
-Do only the steps the task needs. Adding a model on its own is steps 1, 6 and 7.
+To add pages by hand, copy the pattern of the Users pages: `src/models/user.js`, `src/controllers/users_controller.js` and `src/views/users/`.
+
+Do only the steps the task needs:
 
 1. Define the model. `id`, `created_at` and `updated_at` are added automatically.
 2. Add the controller actions: `index`, `show`, `add`, `edit` and `save`, as needed.
-3. Add the views. Use the existing helpers before writing new HTML: `field_()`, `tableTools_()`, `details_()`, `recordRows_()`, `display_()`, `icon_()` and `urlFor_()`.
+3. Add the views. Use the existing helpers before writing new HTML: `field_()`, `tableTools_()`, `details_()`, `recordRows_()`, `recordName_()`, `namesById_()`, `optionsFor_()`, `display_()`, `icon_()` and `urlFor_()`.
 4. Add the lines in `ROUTES` and `FORMS`, with `roles` where needed.
 5. Add a menu link if people need one.
 6. Run `node scripts/generate-erd.js` to update the database diagram.
@@ -50,7 +54,7 @@ Do only the steps the task needs. Adding a model on its own is steps 1, 6 and 7.
 - **All `.js` files share one global scope.** There is no `import`, `export` or `require`. Two files can't declare the same top-level name.
 - **A `date` is text**, such as `2026-12-29`. A `datetime` is a JavaScript `Date`. Use `display_()` to show either one.
 - **Find records by `id`, never by row number.** Ids are random UUIDs.
-- **Reading a model reads its whole tab.** Don't call `find` or `where` inside a loop. Read once with `all()` and look records up in an object, as `UsersController.index` does.
+- **Reading a model reads its whole tab.** Don't call `find` or `where` inside a loop. Read once with `all()` and look records up in an object, as `UsersController.index` does with `namesById_()`.
 - **Use `withLock_()`** when a change reads something first and then writes based on it. Single `create`, `update` and `delete` calls already lock.
 - **Validation messages follow the field's label**, so write "is required", not "Email is required".
 - **After saving, return a message and links.** Browsers can block a page change that doesn't come straight from a click.
@@ -61,7 +65,7 @@ Do only the steps the task needs. Adding a model on its own is steps 1, 6 and 7.
 - Use the theme's variables in CSS. Never write a fixed colour or font outside `src/views/themes/`.
 - Every page must work in light mode, in dark mode and at phone width.
 - Every control needs a label, a visible focus outline and keyboard support.
-- When you add a shared component, add it to `src/views/styleguide/index.html` and the README.
+- When you add a shared component, add it to `src/views/styleguide/index.html` and to the matching guide.
 - In `<script>` blocks inside views, write comments as `/* */`.
 - Use plain English in the interface and comments. Comment on why, not what.
 - Don't add a library or an outside script without asking.
@@ -73,6 +77,7 @@ There is no automated test suite. Before you say a change is done:
 ```bash
 node --check src/path/to/changed-file.js   # finds syntax errors, one .js file at a time
 node scripts/generate-erd.js --check       # fails if the diagram is out of date
+node scripts/check-theme.js                # finds colours that are hard to read, if you changed a theme
 git diff --check                           # finds stray spaces
 ```
 
